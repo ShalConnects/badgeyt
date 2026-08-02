@@ -1,36 +1,29 @@
-'use client'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { appConfig } from '@/config/app'
 
-import { useEffect, useState } from 'react'
-import SwaggerUI from 'swagger-ui-react'
-import 'swagger-ui-react/swagger-ui.css'
+export const metadata = { title: 'API docs' }
 
-export default function ApiDocs() {
-  const [spec, setSpec] = useState(null)
-
-  useEffect(() => {
-    fetch('/api/docs')
-      .then(res => res.json())
-      .then(data => setSpec(data))
-      .catch(err => console.error('Error loading API docs:', err))
-  }, [])
-
-  if (!spec) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Loading API Documentation...</h1>
-        </div>
-      </div>
-    )
-  }
+/** Lightweight docs entry — OpenAPI JSON at /api/docs (no swagger-ui bundle). */
+export default function ApiDocsPage() {
+  const enabled =
+    process.env.NODE_ENV === 'production'
+      ? process.env.ENABLE_API_DOCS === 'true'
+      : appConfig.features.enableApiDocs
+  if (!enabled) notFound()
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-6">API Documentation</h1>
-        <SwaggerUI spec={spec} />
-      </div>
+    <div className="page-x mx-auto max-w-lg py-16">
+      <h1 className="text-2xl font-extrabold tracking-tight">API documentation</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        OpenAPI spec is available as JSON (Swagger UI is not bundled in production).
+      </p>
+      <Link
+        href="/api/docs"
+        className="mt-6 inline-flex text-sm font-semibold text-primary underline-offset-2 hover:underline"
+      >
+        View /api/docs →
+      </Link>
     </div>
   )
 }
-

@@ -301,7 +301,7 @@ export default function ThumbnailWizard() {
     })
   }
 
-  async function useOwnedChannel(channelId = ytChannelId) {
+  async function loadOwnedChannel(channelId = ytChannelId) {
     if (!channelId) return
     setBusy(true)
     setError('')
@@ -327,7 +327,7 @@ export default function ThumbnailWizard() {
   useEffect(() => {
     if (authStatus !== 'authenticated' || !ytConnected || !ytChannelId) return
     if (channel?.id === ytChannelId || ownedBootstrapped.current === ytChannelId) return
-    useOwnedChannel(ytChannelId)
+    loadOwnedChannel(ytChannelId)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- bootstrap once per connected channel
   }, [authStatus, ytConnected, ytChannelId])
 
@@ -733,7 +733,7 @@ export default function ThumbnailWizard() {
                 type="button"
                 className={btnClass}
                 disabled={busy}
-                onClick={() => useOwnedChannel(ytChannelId)}
+                onClick={() => loadOwnedChannel(ytChannelId)}
               >
                 {busy ? 'Loading…' : 'Continue with my channel'}
               </button>

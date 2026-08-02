@@ -4,10 +4,16 @@
  */
 
 const requiredEnvVars = [
-  'MONGODB_URI',
   'NEXTAUTH_SECRET',
   'NEXTAUTH_URL',
 ]
+
+function hasSupabase() {
+  return Boolean(
+    (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL) &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+}
 
 const optionalEnvVars = [
   'GOOGLE_CLIENT_ID',
@@ -30,17 +36,21 @@ const optionalEnvVars = [
   'SITE_URL',
   'NEXT_PUBLIC_SENTRY_DSN',
   'REDIS_URL',
+  'MONGODB_URI',
+  'NEXT_PUBLIC_SUPABASE_URL',
+  'SUPABASE_URL',
+  'SUPABASE_SERVICE_ROLE_KEY',
 ]
 
 export function validateEnv() {
   const missing = []
   const warnings = []
 
-  // Check required variables
   for (const envVar of requiredEnvVars) {
-    if (!process.env[envVar]) {
-      missing.push(envVar)
-    }
+    if (!process.env[envVar]) missing.push(envVar)
+  }
+  if (!hasSupabase()) {
+    missing.push('SUPABASE_URL+SUPABASE_SERVICE_ROLE_KEY')
   }
 
   // Check optional but recommended variables

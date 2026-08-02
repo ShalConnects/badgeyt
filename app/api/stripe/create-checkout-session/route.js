@@ -4,8 +4,7 @@ import { requireAuth } from '@/libs/auth-helpers'
 import { handleApiError } from '@/libs/api'
 import { createCheckoutSessionSchema, validateSchema } from '@/libs/validation-schemas'
 import { withApiLogging } from '@/libs/api-middleware'
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
+import { findUserById, updateUser } from '@/libs/db/users'
 import { rateLimit, rateLimitPresets } from '@/libs/rate-limit'
 
 /**
@@ -87,30 +86,16 @@ async function handlePost(request) {
     
     const priceId = assertAllowedPriceId(validation.data.priceId)
     
-    // Get or create Stripe customer
-    await connectDB()
-    let user = await User.findById(userId)
-    
+    let user = await findUserById(userId)
     if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
-    
+
     let customerId = user.stripeCustomerId
-    
-    // Create Stripe customer if doesn't exist
     if (!customerId) {
       const customer = await createCustomer(user.email, user.name)
       customerId = customer.id
-      
-      // Update user with Stripe customer ID
-      user = await User.findByIdAndUpdate(
-        userId,
-        { stripeCustomerId: customerId },
-        { new: true }
-      )
+      user = await updateUser({ id: userId }, { stripeCustomerId: customerId })
     }
     
     const { getUrl } = await import('@/config/app')

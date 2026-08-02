@@ -1,15 +1,12 @@
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
-import YtProject from '@/models/YtProject'
+import { findUserById, findUser, updateUser, deleteUserById } from '@/libs/db/users'
+import { deleteProjectsForUser } from '@/libs/db/projects'
 import { stripe } from '@/libs/stripe'
 import { cancelLemonSubscription } from '@/libs/lemonsqueezy'
 import { logError, logInfo } from '@/libs/logger'
 
-/** Wipe user + projects. Does not touch live YouTube thumbnails. */
 export async function hardDeleteUser(userId) {
-  await connectDB()
-  await YtProject.deleteMany({ userId })
-  await User.deleteOne({ _id: userId })
+  await deleteProjectsForUser(userId)
+  await deleteUserById(userId)
   logInfo('account hard-deleted', { userId: String(userId) })
 }
 
@@ -36,10 +33,6 @@ function isRecurringPaid(user) {
   )
 }
 
-/**
- * Free / non-recurring → immediate hard delete.
- * Recurring paid → cancel at period end, schedule wipe.
- */
 export async function requestAccountDeletion(userId, confirmation) {
   if (confirmation !== 'DELETE') {
     const err = new Error('Type DELETE to confirm')
@@ -47,8 +40,7 @@ export async function requestAccountDeletion(userId, confirmation) {
     throw err
   }
 
-  await connectDB()
-  const user = await User.findById(userId)
+  const user = await findUserById(userId)
   if (!user) {
     const err = new Error('User not found')
     err.name = 'ValidationError'
@@ -80,25 +72,25 @@ export async function requestAccountDeletion(userId, confirmation) {
   }
 
   if (!deletionScheduledAt) {
-    // Paid flag but no cancelable sub — wipe now rather than orphan billing
     await hardDeleteUser(userId)
     return { mode: 'immediate' }
   }
 
-  await User.findByIdAndUpdate(userId, {
-    pendingDeletion: true,
-    deletionScheduledAt,
-    subscriptionStatus: 'canceled',
-  })
+  await updateUser(
+    { id: userId },
+    {
+      pendingDeletion: true,
+      deletionScheduledAt: deletionScheduledAt.toISOString(),
+      subscriptionStatus: 'canceled',
+    }
+  )
 
   return { mode: 'scheduled', deletionScheduledAt }
 }
 
-/** Webhook helper: finish wipe if user asked to delete */
 export async function hardDeleteIfPending(filter) {
-  await connectDB()
-  const user = await User.findOne(filter).select('_id pendingDeletion')
+  const user = await findUser(filter)
   if (!user?.pendingDeletion) return false
-  await hardDeleteUser(user._id)
+  await hardDeleteUser(user.id)
   return true
 }

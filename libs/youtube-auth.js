@@ -3,8 +3,7 @@
  * Requires Google OAuth with youtube.upload scope (see next-auth).
  */
 
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
+import { findUserById, findUserByEmail, updateUser } from '@/libs/db/users'
 import { openToken, sealToken } from '@/libs/token-crypto'
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -78,10 +77,7 @@ async function refreshAccessToken(refreshToken) {
 /** Valid access token + linked channel id for a user. */
 export async function getValidYouTubeToken(userId) {
   console.log(LOG, 'getValidYouTubeToken:start', { userId })
-  await connectDB()
-  const user = await User.findById(userId).select(
-    '+youtubeAccessToken +youtubeRefreshToken youtubeTokenExpires youtubeChannelId'
-  )
+  const user = await findUserById(userId, { withSecrets: true })
   console.log(LOG, 'getValidYouTubeToken:user', {
     found: Boolean(user),
     channelId: user?.youtubeChannelId || null,
@@ -116,13 +112,13 @@ export async function getValidYouTubeToken(userId) {
 
   console.log(LOG, 'getValidYouTubeToken:refreshing')
   const refreshed = await refreshAccessToken(refreshToken)
-  user.youtubeAccessToken = sealToken(refreshed.accessToken)
-  user.youtubeTokenExpires = refreshed.expiresAt
-  if (refreshed.refreshToken) user.youtubeRefreshToken = sealToken(refreshed.refreshToken)
-  else if (refreshToken && user.youtubeRefreshToken && !String(user.youtubeRefreshToken).startsWith('v1:')) {
-    user.youtubeRefreshToken = sealToken(refreshToken) // migrate plaintext
+  const patch = {
+    youtubeAccessToken: sealToken(refreshed.accessToken),
+    youtubeTokenExpires: refreshed.expiresAt.toISOString(),
   }
-  await user.save()
+  if (refreshed.refreshToken) patch.youtubeRefreshToken = sealToken(refreshed.refreshToken)
+  else if (refreshToken) patch.youtubeRefreshToken = sealToken(refreshToken)
+  await updateUser({ id: userId }, patch)
   console.log(LOG, 'getValidYouTubeToken:refreshed-ok')
   return { accessToken: refreshed.accessToken, channelId: user.youtubeChannelId }
 }
@@ -190,10 +186,7 @@ export async function saveYouTubeAuth(email, account) {
     console.log(LOG, 'saveYouTubeAuth:skip-missing-email-or-token')
     return
   }
-  await connectDB()
-  const existing = await User.findOne({ email: email.toLowerCase() }).select(
-    '+youtubeRefreshToken'
-  )
+  const existing = await findUserByEmail(email, { withSecrets: true })
   console.log(LOG, 'saveYouTubeAuth:user', {
     found: Boolean(existing),
     hadRefresh: Boolean(existing?.youtubeRefreshToken),
@@ -211,19 +204,16 @@ export async function saveYouTubeAuth(email, account) {
     : new Date(Date.now() + (account.expires_in || 3600) * 1000)
 
   const refreshPlain = account.refresh_token || openToken(existing?.youtubeRefreshToken)
-  const updated = await User.findOneAndUpdate(
+  const updated = await updateUser(
     { email: email.toLowerCase() },
     {
-      $set: {
-        youtubeAccessToken: sealToken(account.access_token),
-        youtubeRefreshToken: sealToken(refreshPlain),
-        youtubeTokenExpires: expiresAt,
-        ...(channel
-          ? { youtubeChannelId: channel.id, youtubeChannelTitle: channel.title }
-          : {}),
-      },
-    },
-    { upsert: false, new: true }
+      youtubeAccessToken: sealToken(account.access_token),
+      youtubeRefreshToken: sealToken(refreshPlain),
+      youtubeTokenExpires: expiresAt.toISOString(),
+      ...(channel
+        ? { youtubeChannelId: channel.id, youtubeChannelTitle: channel.title }
+        : {}),
+    }
   )
   console.log(LOG, 'saveYouTubeAuth:saved', {
     updated: Boolean(updated),

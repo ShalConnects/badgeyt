@@ -1,21 +1,13 @@
 import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/libs/next-auth'
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
+import { findUserById } from '@/libs/db/users'
 import ButtonCheckout from '@/components/ButtonCheckout'
 import { appConfig } from '@/config/app'
 
 export default async function Dashboard() {
   const session = await getServerSession(authOptions)
-  await connectDB()
-  const dbUser = session?.user?.id
-    ? await User.findById(session.user.id)
-        .select(
-          'hasAccess name email youtubeChannelTitle youtubeChannelId subscriptionStatus pendingDeletion deletionScheduledAt'
-        )
-        .lean()
-    : null
+  const dbUser = session?.user?.id ? await findUserById(session.user.id) : null
   const hasAccess = Boolean(dbUser?.hasAccess)
   const name = dbUser?.name || session?.user?.name
   const email = dbUser?.email || session?.user?.email

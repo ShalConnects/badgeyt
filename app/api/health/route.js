@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server'
-import { connectDB } from '@/libs/mongo'
+import { pingDb } from '@/libs/supabase'
 import { isRedisReady } from '@/libs/redis'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const checks = { mongo: false, redis: isRedisReady() }
+  const checks = { supabase: false, redis: isRedisReady() }
   try {
-    await connectDB()
-    checks.mongo = true
+    await pingDb()
+    checks.supabase = true
   } catch {
     /* reported below */
   }
-  const ok = checks.mongo
+  const ok = checks.supabase
   return NextResponse.json(
     { status: ok ? 'ok' : 'degraded', ...checks },
     { status: ok ? 200 : 503 }

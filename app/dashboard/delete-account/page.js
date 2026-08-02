@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/libs/next-auth'
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
+import { findUserById } from '@/libs/db/users'
 import DeleteAccountForm from '@/components/DeleteAccountForm'
 
 export const metadata = {
@@ -11,12 +10,7 @@ export const metadata = {
 
 export default async function DeleteAccountPage() {
   const session = await getServerSession(authOptions)
-  await connectDB()
-  const dbUser = session?.user?.id
-    ? await User.findById(session.user.id)
-        .select('email pendingDeletion deletionScheduledAt hasAccess subscriptionStatus')
-        .lean()
-    : null
+  const dbUser = session?.user?.id ? await findUserById(session.user.id) : null
   const email = dbUser?.email || session?.user?.email
 
   return (

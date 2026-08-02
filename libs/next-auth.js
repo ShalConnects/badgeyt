@@ -1,8 +1,7 @@
 import GoogleProvider from 'next-auth/providers/google'
 import GitHubProvider from 'next-auth/providers/github'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { connectDB } from './mongo'
-import User from '@/models/User'
+import { findUserByEmail, upsertUserByEmail } from '@/libs/db/users'
 import { logError } from './logger'
 import { verifyPassword } from './password'
 import { consumeMagicToken } from './magic-link'
@@ -59,14 +58,11 @@ export const authOptions = {
       async authorize(credentials) {
         try {
           if (!credentials?.email || !credentials?.password) return null
-          await connectDB()
-          const user = await User.findOne({ email: credentials.email.toLowerCase().trim() }).select(
-            '+password'
-          )
+          const user = await findUserByEmail(credentials.email, { withSecrets: true })
           if (!user?.password) return null
           if (!(await verifyPassword(credentials.password, user.password))) return null
           return {
-            id: user._id.toString(),
+            id: user.id,
             email: user.email,
             name: user.name,
             image: user.image,
@@ -87,7 +83,7 @@ export const authOptions = {
           const user = await consumeMagicToken(credentials?.token)
           if (!user) return null
           return {
-            id: user._id.toString(),
+            id: user.id,
             email: user.email,
             name: user.name,
             image: user.image,
@@ -101,7 +97,7 @@ export const authOptions = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account }) {
       debugAuth('signIn:start', {
         provider: account?.provider || null,
         type: account?.type || null,
@@ -113,23 +109,17 @@ export const authOptions = {
         return false
       }
       try {
-        await connectDB()
-        await User.findOneAndUpdate(
-          { email: user.email.toLowerCase() },
-          {
-            $setOnInsert: {
-              name: user.name || user.email.split('@')[0],
-              email: user.email.toLowerCase(),
-              image: user.image,
-            },
+        await upsertUserByEmail(user.email, {
+          setOnInsert: {
+            name: user.name || user.email.split('@')[0],
+            email: user.email.toLowerCase(),
+            image: user.image,
           },
-          { upsert: true }
-        )
+        })
         debugAuth('signIn:user-upserted')
       } catch (error) {
         logError('Sign in upsert error', error)
-        // Surface DB/config failures distinctly from Google AccessDenied
-        if (/ECONNREFUSED|MongoServerSelectionError|MongooseServerSelectionError/i.test(error.message || '')) {
+        if (/SUPABASE|fetch failed|ECONNREFUSED/i.test(error.message || '')) {
           return `/auth/error?error=Configuration`
         }
         return false
@@ -155,12 +145,9 @@ export const authOptions = {
       if (!email) return token
       token.email = email
       try {
-        await connectDB()
-        const dbUser = await User.findOne({ email }).select(
-          'hasAccess youtubeChannelId youtubeChannelTitle'
-        )
+        const dbUser = await findUserByEmail(email)
         if (dbUser) {
-          token.id = dbUser._id.toString()
+          token.id = dbUser.id
           token.hasAccess = Boolean(dbUser.hasAccess)
           token.youtubeConnected = Boolean(dbUser.youtubeChannelId)
           token.youtubeChannelId = dbUser.youtubeChannelId || null

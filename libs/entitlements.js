@@ -1,12 +1,15 @@
-import { connectDB } from '@/libs/mongo'
-import User from '@/models/User'
+import {
+  findUserById,
+  consumeFreePngsRpc,
+  refundFreePngsRpc,
+  userExists,
+} from '@/libs/db/users'
 import { FREE_PNG_LIFETIME } from '@/config/plans'
 
 export { FREE_PNG_LIFETIME }
 
 export async function getEntitlement(userId) {
-  await connectDB()
-  const user = await User.findById(userId).select('hasAccess pngExportCount').lean()
+  const user = await findUserById(userId)
   const hasAccess = Boolean(user?.hasAccess)
   const pngExportCount = user?.pngExportCount || 0
   return {
@@ -25,26 +28,11 @@ export async function assertPro(userId) {
   throw err
 }
 
-/** Atomically reserve n free PNG slots (no-op for Pro). */
 export async function consumeFreePngs(userId, n = 1) {
-  await connectDB()
-  const pro = await User.findOne({ _id: userId, hasAccess: true }).select('_id').lean()
-  if (pro) return { remaining: null }
-
-  const updated = await User.findOneAndUpdate(
-    {
-      _id: userId,
-      hasAccess: { $ne: true },
-      $expr: {
-        $lte: [{ $add: [{ $ifNull: ['$pngExportCount', 0] }, n] }, FREE_PNG_LIFETIME],
-      },
-    },
-    { $inc: { pngExportCount: n } },
-    { new: true }
-  ).select('pngExportCount')
-
-  if (!updated) {
-    const exists = await User.exists({ _id: userId })
+  const result = await consumeFreePngsRpc(userId, n, FREE_PNG_LIFETIME)
+  if (result === -1) return { remaining: null }
+  if (result == null) {
+    const exists = await userExists(userId)
     const err = new Error(
       exists
         ? `Free plan includes ${FREE_PNG_LIFETIME} PNG exports (lifetime). Upgrade to Pro.`
@@ -53,14 +41,9 @@ export async function consumeFreePngs(userId, n = 1) {
     err.name = 'ValidationError'
     throw err
   }
-  return { remaining: FREE_PNG_LIFETIME - (updated.pngExportCount || 0) }
+  return { remaining: FREE_PNG_LIFETIME - result }
 }
 
-/** Undo a free-tier reservation after a failed compose. */
 export async function refundFreePngs(userId, n = 1) {
-  await connectDB()
-  await User.findOneAndUpdate(
-    { _id: userId, hasAccess: { $ne: true }, pngExportCount: { $gte: n } },
-    { $inc: { pngExportCount: -n } }
-  )
+  await refundFreePngsRpc(userId, n)
 }

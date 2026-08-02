@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { signIn, signOut, useSession } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 
 const ghost =
   'inline-flex h-9 items-center rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 sm:px-3'
@@ -31,8 +31,8 @@ export default function ButtonSignin() {
   }
 
   return (
-    <button type="button" onClick={() => signIn('google', { callbackUrl: '/tool' })} className={ghost}>
+    <Link href="/auth/signin" className={ghost}>
       Sign in
-    </button>
+    </Link>
   )
 }

@@ -7,7 +7,7 @@ import AuthCard from '@/components/AuthCard'
 
 const MESSAGES = {
   Configuration:
-    'Database is not running. Start MongoDB on localhost:27017, then try Google sign-in again.',
+    'Server configuration error. Check your environment variables, then try signing in again.',
   AccessDenied:
     'Access denied. On Google’s consent screen, check “Manage your YouTube videos”, then Continue. Also confirm your email is a Test user.',
   Verification: 'The sign-in link may have expired or already been used.',
@@ -31,10 +31,7 @@ function ErrorInner() {
   return (
     <AuthCard title="Sign-in error">
       <p className="text-center text-sm text-muted-foreground">{message}</p>
-      <Link
-        href="/auth/signin"
-        className="block text-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
-      >
+      <Link href="/auth/signin" className="btn-primary w-full">
         Try again
       </Link>
     </AuthCard>

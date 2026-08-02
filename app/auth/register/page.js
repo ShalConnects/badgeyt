@@ -4,11 +4,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import AuthCard from '@/components/AuthCard'
-
-const inputClass =
-  'w-full px-3 py-2 border rounded-md bg-background text-foreground border-input focus:outline-none focus:ring-2 focus:ring-ring'
-const btnClass =
-  'w-full px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 transition-colors'
+import AuthDivider from '@/components/auth/AuthDivider'
+import AuthField from '@/components/auth/AuthField'
+import OAuthButtons from '@/components/auth/OAuthButtons'
+import { btnPrimary } from '@/components/auth/styles'
 
 export default function RegisterPage() {
   const [name, setName] = useState('')
@@ -37,45 +36,51 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
-      title="Create account"
+      title="Create your account"
+      subtitle="Start with free PNG exports"
       footer={
         <p className="text-center text-sm text-muted-foreground">
           Have an account?{' '}
-          <Link href="/auth/signin" className="underline text-foreground">
+          <Link href="/auth/signin" className="font-medium text-foreground underline-offset-4 hover:underline">
             Sign in
           </Link>
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <OAuthButtons callbackUrl="/dashboard" />
+      <AuthDivider label="or sign up with email" />
+      <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <input
+        <AuthField
+          label="Name"
           type="text"
           required
-          placeholder="Name"
-          className={inputClass}
+          autoComplete="name"
+          placeholder="Your name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <input
+        <AuthField
+          label="Email"
           type="email"
           required
-          placeholder="Email"
-          className={inputClass}
+          autoComplete="email"
+          placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <input
+        <AuthField
+          label="Password"
           type="password"
           required
           minLength={8}
-          placeholder="Password (8+ chars)"
-          className={inputClass}
+          autoComplete="new-password"
+          placeholder="8+ characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" className={btnClass} disabled={loading}>
-          {loading ? 'Creating…' : 'Sign up'}
+        <button type="submit" className={btnPrimary} disabled={loading}>
+          {loading ? 'Creating…' : 'Create account'}
         </button>
       </form>
     </AuthCard>

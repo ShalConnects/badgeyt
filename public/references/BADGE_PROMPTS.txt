@@ -1,0 +1,68 @@
+# ChatGPT / image-model prompts for YT Milestone badge pack
+# Goal: transparent PNG overlays we can place on any thumbnail.
+# After generating: download PNG, remove background if needed, save to:
+#   public/badges/{style}/{locale}/{milestone}.png
+# Example: public/badges/seal/bn/1m.png
+
+## Global rules (paste at the top of every prompt)
+You are designing a YouTube thumbnail OVERLAY BADGE only.
+- Square canvas 1024x1024
+- Subject: ONLY the badge, centered
+- Background: pure solid chroma green #00FF00 (we will remove it) OR true transparency if supported
+- No photo, no people, no thumbnail scene, no watermarks, no extra text outside the badge
+- High contrast, readable when shrunk to ~20% of a 1280x720 YouTube thumbnail
+- Leave clear space inside for a BIG milestone number
+- Professional premium 3D look, soft shadows, not cluttered
+
+---
+
+## Style A — Circular seal (Bangla) — 1M
+Premium 3D circular YouTube views badge, gold metallic rim, deep blue center, red ribbon across the middle.
+Large Bengali numeral ১ at the top center.
+On the red ribbon in white Bengali: মিলিয়ন
+Below ribbon in gold Bengali: ভিউ
+Small subtle YouTube play icon optional.
+Centered on solid #00FF00 background, no other objects.
+
+## Style A — Circular seal (Bangla) — 2M / 5M / 10M / 20M
+(Same as above, only change the numeral)
+Use Bengali numerals: ২ / ৫ / ১০ / ২০
+
+## Style A — Circular seal (English) — 1M
+Same circular seal layout, English text instead:
+Large white "1" at top, red ribbon "MILLION", gold "VIEWS".
+Solid #00FF00 background, badge only.
+
+## Style B — Laurel gold (Bangla) — 2M
+3D gold laurel wreath circle, black/navy center, large metallic Bengali ২,
+gold text মিলিয়ন, ribbon ভিউ, tiny red YouTube icon on ribbon.
+Badge only on #00FF00.
+
+## Style C — Shield (Bangla) — 5M
+Premium purple and gold shield badge, large Bengali ৫, ribbon মিলিয়ন, bottom ভিউ.
+Sharp gold edges, subtle glow, badge only on #00FF00.
+
+## Style D — Neon hex (Bangla) — 10M
+Modern neon blue hexagonal badge, glowing Bengali ১০, black banner মিলিয়ন, blue banner ভিউ.
+Gaming/tech energy, badge only on #00FF00.
+
+## Style E — Brush crown (Bangla) — 20M
+Artistic gold and black brushstroke circular badge, large gold Bengali ২০,
+black banner মিলিয়ন, gold banner ভিউ, small crown on top.
+Badge only on #00FF00.
+
+## Style pack — English variants
+Recreate styles B–E with English: number + MILLION + VIEWS (same compositions).
+
+## 100K / 500K variants (both languages)
+Same seal style, but number/text for:
+- English: 100K VIEWS / 500K VIEWS
+- Bangla: ১০০K ভিউ / ৫০০K ভিউ (or ১ লক্ষ / ৫ লক্ষ if it fits cleanly)
+
+---
+
+## After you generate
+1. Prefer PNG
+2. Name files clearly: seal-bn-1m.png, laurel-bn-2m.png, etc.
+3. Drop them in the chat or into: public/badges/
+4. Tell me which styles to wire first (recommend: Seal + Laurel + Neon)

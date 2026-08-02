@@ -5,7 +5,11 @@ import { isRedisReady } from '@/libs/redis'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const checks = { supabase: false, redis: isRedisReady() }
+  const checks = {
+    supabase: false,
+    redis: isRedisReady(),
+    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+  }
   try {
     await pingDb()
     checks.supabase = true

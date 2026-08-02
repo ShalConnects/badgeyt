@@ -26,6 +26,16 @@ const nextConfig = {
       },
     ]
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.badgeyt.com' }],
+        destination: 'https://badgeyt.com/:path*',
+        permanent: true,
+      },
+    ]
+  },
 }
 
 // Sentry only when DSN is configured (keeps local/CI builds lean)

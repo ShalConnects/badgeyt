@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import AuthCard from '@/components/AuthCard'
-import AuthDivider from '@/components/auth/AuthDivider'
 import AuthField from '@/components/auth/AuthField'
 import OAuthButtons from '@/components/auth/OAuthButtons'
 import { btnPrimary } from '@/components/auth/styles'
@@ -47,8 +46,7 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <OAuthButtons callbackUrl="/dashboard" />
-      <AuthDivider label="or sign up with email" />
+      <OAuthButtons callbackUrl="/dashboard" showDivider dividerLabel="or sign up with email" />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-destructive">{error}</p>}
         <AuthField

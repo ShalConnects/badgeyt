@@ -1,6 +1,8 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
+import AuthDivider from './AuthDivider'
 import { btnOAuth } from './styles'
 
 function GoogleIcon() {
@@ -26,24 +28,52 @@ function GoogleIcon() {
   )
 }
 
-export default function OAuthButtons({ callbackUrl = '/dashboard' }) {
-  const google = process.env.NEXT_PUBLIC_GOOGLE_ENABLED !== 'false'
-  const github = process.env.NEXT_PUBLIC_GITHUB_ENABLED === 'true'
+export default function OAuthButtons({
+  callbackUrl = '/dashboard',
+  showDivider = false,
+  dividerLabel = 'or continue with email',
+}) {
+  const [providers, setProviders] = useState(null)
+
+  useEffect(() => {
+    fetch('/api/auth/providers')
+      .then((res) => res.json())
+      .then(setProviders)
+      .catch(() => setProviders({}))
+  }, [])
+
+  if (providers === null) {
+    return <div className="h-11 animate-pulse rounded-md bg-muted" aria-hidden />
+  }
+
+  const google = providers.google
+  const github = providers.github
   if (!google && !github) return null
 
   return (
-    <div className="space-y-3">
-      {google && (
-        <button type="button" className={btnOAuth} onClick={() => signIn('google', { callbackUrl })}>
-          <GoogleIcon />
-          Continue with Google
-        </button>
-      )}
-      {github && (
-        <button type="button" className={btnOAuth} onClick={() => signIn('github', { callbackUrl })}>
-          Continue with GitHub
-        </button>
-      )}
-    </div>
+    <>
+      <div className="space-y-3">
+        {google && (
+          <button
+            type="button"
+            className={btnOAuth}
+            onClick={() => signIn('google', { callbackUrl })}
+          >
+            <GoogleIcon />
+            Continue with Google
+          </button>
+        )}
+        {github && (
+          <button
+            type="button"
+            className={btnOAuth}
+            onClick={() => signIn('github', { callbackUrl })}
+          >
+            Continue with GitHub
+          </button>
+        )}
+      </div>
+      {showDivider && <AuthDivider label={dividerLabel} />}
+    </>
   )
 }

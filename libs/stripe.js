@@ -2,9 +2,22 @@ import Stripe from 'stripe'
 import { appConfig, getUrl } from '@/config/app'
 import { logError } from './logger'
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2023-10-16',
-})
+/** Lazy client — avoids crashing `next build` when STRIPE_SECRET_KEY is unset. */
+let _stripe
+export const stripe = new Proxy(
+  {},
+  {
+    get(_t, prop) {
+      if (!_stripe) {
+        const key = process.env.STRIPE_SECRET_KEY
+        if (!key) throw new Error('STRIPE_SECRET_KEY is not configured')
+        _stripe = new Stripe(key, { apiVersion: '2023-10-16' })
+      }
+      const value = _stripe[prop]
+      return typeof value === 'function' ? value.bind(_stripe) : value
+    },
+  }
+)
 
 /** Server-side allowlist of checkout price IDs from app config / env. */
 export function assertAllowedPriceId(priceId) {

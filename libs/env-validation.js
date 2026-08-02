@@ -67,17 +67,19 @@ export function validateEnv() {
   return true
 }
 
-// Validate on module load (only in server-side code)
-if (typeof window === 'undefined') {
+// Skip hard-fail during `next build` (page data collection has no runtime secrets yet).
+const isBuild =
+  process.env.NEXT_PHASE === 'phase-production-build' ||
+  process.env.npm_lifecycle_event === 'build'
+
+if (typeof window === 'undefined' && !isBuild) {
   try {
     validateEnv()
   } catch (error) {
-    // Only throw in production, warn in development
     if (process.env.NODE_ENV === 'production') {
       throw error
-    } else {
-      console.warn('Environment validation warning:', error.message)
     }
+    console.warn('Environment validation warning:', error.message)
   }
 }
 

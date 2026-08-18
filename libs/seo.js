@@ -13,8 +13,11 @@ export function buildMetadata({ title, description, image, url } = {}) {
     keywords: appConfig.metadata.keywords,
     authors: [{ name: appConfig.metadata.author }],
     icons: {
-      icon: appConfig.brand.icon,
-      apple: appConfig.brand.icon,
+      icon: [
+        { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
+        { url: appConfig.brand.logo, sizes: '512x512', type: 'image/png' },
+      ],
+      apple: appConfig.brand.logo,
     },
     openGraph: {
       title: title || appName,

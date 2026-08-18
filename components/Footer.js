@@ -18,7 +18,7 @@ export default function Footer() {
         <div className="min-w-0 md:col-span-3">
           <BrandLogo wordmarkClassName="text-base font-extrabold sm:text-lg" />
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            Milestone badges for YouTube thumbnails: scan, stamp, export then push. Go!
+            Milestone badges for your biggest hits: scan, stamp, export, push.
           </p>
         </div>
 

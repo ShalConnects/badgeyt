@@ -1,5 +1,6 @@
 /** Marketing + shell copy — Hero / Features / CTA / FAQ / Pricing / Tool */
 
+import { appConfig } from '@/config/app'
 import { FREE_PNG_LIFETIME } from '@/config/plans'
 import { EXPORT_ZIP_MAX } from '@/libs/badges'
 
@@ -11,8 +12,6 @@ export const marketing = {
   hero: {
     title: 'Badge your milestones in minutes,',
     highlight: 'not hours',
-    subtitle:
-      'Scan a channel, stamp 100K / 1M / 10M on the real thumbnail, export Studio-ready PNGs.',
     ctaHref: '/tool',
     ctaLabel: 'Scan your channel',
     secondaryHref: '#how-it-works',
@@ -108,7 +107,12 @@ export const marketing = {
     {
       question: 'What do I need to get started?',
       answer:
-        'Open the tool and paste a public channel URL or @handle. No account needed to preview and export. Push needs Google sign-in.',
+        'Open the tool and paste a public channel URL or @handle. No account needed to preview. Sign in to export PNGs. Push needs Google sign-in.',
+    },
+    {
+      question: `Why does ${appConfig.name} ask for Google access?`,
+      answer:
+        'To list videos on the YouTube channel you sign in with, and optionally upload a new thumbnail to videos you own. We don’t use Google data for ads.',
     },
   ],
 }

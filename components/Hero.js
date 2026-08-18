@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import ButtonGradient from './ButtonGradient'
-import SocialProof from './SocialProof'
 import { appConfig } from '@/config/app'
 import { marketing } from '@/config/marketing'
 
@@ -16,7 +15,7 @@ export default function Hero() {
             {hero.title} <span className="highlight-mark">{hero.highlight}</span>
           </h1>
           <p className="mt-4 max-w-md text-base text-muted-foreground sm:mt-5 sm:text-lg">
-            {hero.subtitle}
+            {appConfig.description}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
             <ButtonGradient href={hero.ctaHref}>{hero.ctaLabel}</ButtonGradient>
@@ -28,9 +27,6 @@ export default function Hero() {
             </Link>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{hero.urgency}</p>
-          <div className="mt-6">
-            <SocialProof count={hero.proofCount} label={hero.proofLabel} />
-          </div>
         </div>
 
         <div className="min-w-0 lg:col-span-7">

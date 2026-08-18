@@ -1,7 +1,12 @@
 // API utility functions for Next.js App Router
-
-import { NextResponse } from 'next/server'
 import { logError } from './logger'
+
+function jsonResponse(body, status) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
 
 export const handleApiError = (error) => {
   logError('API Error', error, {
@@ -10,30 +15,30 @@ export const handleApiError = (error) => {
   })
   
   if (error.name === 'ValidationError') {
-    return NextResponse.json(
+    return jsonResponse(
       {
         error: error.message || 'Validation Error',
         details: error.message,
       },
-      { status: 400 }
+      400
     )
   }
   
   if (error.name === 'CastError') {
-    return NextResponse.json(
+    return jsonResponse(
       {
         error: 'Invalid ID format'
       },
-      { status: 400 }
+      400
     )
   }
   
-  return NextResponse.json(
+  return jsonResponse(
     {
       error: 'Internal Server Error',
       message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
     },
-    { status: 500 }
+    500
   )
 }
 

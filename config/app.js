@@ -4,41 +4,42 @@
  * Update these values when using this boilerplate for a new project
  */
 
+const name = process.env.APP_NAME || 'BadgeYT'
+const description =
+  process.env.APP_DESCRIPTION ||
+  `Turn views into social proof: scan, badge, and export milestone thumbnails in one click.`
+
 export const appConfig = {
   // App Information
-  name: process.env.APP_NAME || 'BadgeYT',
-  description:
-    process.env.APP_DESCRIPTION ||
-    'Find high-view YouTube videos and export milestone badge thumbnails',
-  shortName: process.env.APP_SHORT_NAME || 'BadgeYT',
+  name,
+  description,
+  shortName: process.env.APP_SHORT_NAME || name,
   
   // URLs
   url: process.env.NEXTAUTH_URL || process.env.SITE_URL || 'http://localhost:3000',
-  siteUrl: process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://badgeyt.com',
+  siteUrl: process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://www.badgeyt.com',
   
   // Email Configuration
   fromEmail: process.env.FROM_EMAIL || 'noreply@badgeyt.com',
   adminEmail: process.env.ADMIN_EMAIL || 'hello@badgeyt.com',
   
   // Branding
-  companyName: process.env.COMPANY_NAME || 'BadgeYT',
+  companyName: process.env.COMPANY_NAME || name,
   supportEmail: process.env.SUPPORT_EMAIL || 'hello@badgeyt.com',
   brand: {
-    logoClean: '/brand/yt-badges-logo-clean.png',
-    logoBold: '/brand/yt-badges-logo-bold.png',
-    icon: '/brand/yt-badges-icon.png',
+    logo: '/brand/badgeyt-mark.png',
+    icon: '/brand/badgeyt-icon-32.png',
+    googleLogo: '/brand/badgeyt-mark-120.png',
     hero: '/brand/yt-badges-hero-thumb.png',
     heroBadge: '/brand/yt-badges-seal-1m.png',
   },
   
   // Metadata
   metadata: {
-    title: process.env.APP_NAME || 'BadgeYT',
-    description:
-      process.env.APP_DESCRIPTION ||
-      'Find high-view YouTube videos and export milestone badge thumbnails',
+    title: name,
+    description,
     keywords: process.env.APP_KEYWORDS || 'youtube,thumbnails,badges,milestones,badgeyt',
-    author: process.env.APP_AUTHOR || 'BadgeYT',
+    author: process.env.APP_AUTHOR || name,
     ogImage: process.env.OG_IMAGE || '/og-image.png',
   },
   
@@ -46,7 +47,7 @@ export const appConfig = {
   email: {
     welcome: {
       subject: (appName) => `Welcome to ${appName}!`,
-      fromName: (companyName) => companyName || 'BadgeYT',
+      fromName: (companyName) => companyName || name,
     },
     leadNotification: {
       subject: (leadName) => `New Lead: ${leadName}`,

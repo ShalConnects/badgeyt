@@ -7,7 +7,7 @@ const site = appConfig.shortName
 export const legal = {
   privacy: {
     title: 'Privacy Policy',
-    updated: 'July 30, 2026',
+    updated: 'August 22, 2026',
     sections: [
       {
         heading: 'What this covers',
@@ -15,23 +15,23 @@ export const legal = {
       },
       {
         heading: 'Information we collect',
-        body: 'Account details (name, email) when you sign in; channel and video metadata from YouTube when you use the tool; project preferences you save; and payment-related details handled by our payment providers if you upgrade.',
+        body: 'Account details (name, email) when you sign in; Google account identifiers used for authentication; YouTube channel and video metadata (including titles, IDs, thumbnails, and view counts) when you use the tool; OAuth tokens needed to read your channel and optionally update thumbnails on videos you own; project preferences you save; and payment-related details handled by our payment providers if you upgrade.',
       },
       {
         heading: 'How we use it',
-        body: 'To run the product (scan, compose, export, push), keep your projects, process purchases, send essential account email, and improve reliability and support.',
+        body: 'To run the product (sign-in, scan, compose, export, push), keep your projects, process purchases, send essential account email, and improve reliability and support. We use Google user data only to provide or improve these user-facing features—not to train AI/ML models, serve ads, or determine creditworthiness.',
       },
       {
-        heading: 'YouTube & third parties',
-        body: 'YouTube Data API and Google OAuth power channel access and optional thumbnail push. Payments go through Stripe or Lemon Squeezy. We don’t sell your personal data.',
+        heading: 'Sharing of Google user data',
+        body: `We do not sell Google user data. We do not share, transfer, or disclose Google user data to third parties for advertising, data brokerage, or unrelated marketing. We disclose Google user data only to service providers that process it on our behalf to operate ${site}: Google (OAuth and YouTube Data API), our hosting/database provider, and—when you purchase—payment processors (Stripe and/or Lemon Squeezy). We may also disclose data if required by law, to protect security or prevent abuse, or as part of a merger, acquisition, or sale of assets with notice where required. Recipients may process data only to provide their services to us, except where they act under their own terms when you interact with them directly (for example, Google or a payment checkout).`,
       },
       {
         heading: 'Retention & security',
-        body: 'We keep data only as long as needed for the service and legal obligations, and use reasonable safeguards against unauthorized access.',
+        body: 'We keep data only as long as needed for the service and legal obligations, and use reasonable safeguards against unauthorized access. YouTube OAuth tokens are stored securely and used only for channel access and thumbnail push you request.',
       },
       {
         heading: 'Your choices',
-        body: 'You can disconnect Google, delete projects, or request account deletion. Contact us if you need help exercising those rights.',
+        body: 'You can disconnect Google, delete projects, or request account deletion. You can also revoke access in your Google Account permissions. Contact us if you need help exercising those rights.',
       },
       {
         heading: 'Contact',
@@ -42,7 +42,7 @@ export const legal = {
   },
   terms: {
     title: 'Terms of Service',
-    updated: 'July 30, 2026',
+    updated: 'August 22, 2026',
     sections: [
       {
         heading: 'Agreement',

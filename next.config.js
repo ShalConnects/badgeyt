@@ -27,26 +27,20 @@ const nextConfig = {
     ]
   },
   async redirects() {
-    const apex = 'https://badgemilestone.app/:path*'
-    // Keep google*.html reachable on www — Search Console HTML verify fails on 301.
-    const notGoogleHtml = '/:path((?!google[^/]+\\.html$).*)'
+    // Canonical host is controlled in Vercel Domains (prefer apex).
+    // Do not redirect www↔apex here — that fights Vercel and causes loops.
+    const canonical = 'https://badgemilestone.app/:path*'
     return [
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.badgeyt.com' }],
-        destination: apex,
+        destination: canonical,
         permanent: true,
       },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'badgeyt.com' }],
-        destination: apex,
-        permanent: true,
-      },
-      {
-        source: notGoogleHtml,
-        has: [{ type: 'host', value: 'www.badgemilestone.app' }],
-        destination: apex,
+        destination: canonical,
         permanent: true,
       },
     ]

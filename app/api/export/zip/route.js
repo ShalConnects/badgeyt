@@ -7,6 +7,7 @@ import { withApiLogging } from '@/libs/api-middleware'
 import { composeThumbnail } from '@/libs/compose-thumbnail'
 import { requireAuth } from '@/libs/auth-helpers'
 import { assertPro } from '@/libs/entitlements'
+import { appConfig } from '@/config/app'
 
 async function handlePost(request) {
   try {
@@ -79,7 +80,7 @@ async function handlePost(request) {
     return new NextResponse(new Uint8Array(buf), {
       headers: {
         'Content-Type': 'application/zip',
-        'Content-Disposition': 'attachment; filename="badgeyt.zip"',
+        'Content-Disposition': `attachment; filename="${appConfig.exportZipName}"`,
       },
     })
   } catch (error) {

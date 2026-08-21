@@ -1,7 +1,7 @@
 {
-  "name": "badgeyt",
+  "name": "badgemilestone",
   "version": "1.0.0",
-  "description": "BadgeYT — YouTube milestone badge thumbnails; scan, stamp, export, push",
+  "description": "BadgeMilestone — YouTube milestone badge thumbnails; scan, stamp, export, push",
   "private": true,
   "scripts": {
     "dev": "next dev",

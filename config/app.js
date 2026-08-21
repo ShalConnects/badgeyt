@@ -4,22 +4,27 @@
  * Update these values when using this boilerplate for a new project
  */
 
-const name = process.env.APP_NAME || 'BadgeYT'
+const name = process.env.APP_NAME || 'BadgeMilestone'
 const description =
   process.env.APP_DESCRIPTION ||
   `Turn views into social proof: scan, badge, and export milestone thumbnails in one click.`
+const siteUrl =
+  process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://badgemilestone.app'
+const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 export const appConfig = {
   // App Information
   name,
   description,
   shortName: process.env.APP_SHORT_NAME || name,
+  slug,
+  exportZipName: `${slug}.zip`,
   
   // URLs
   url: process.env.NEXTAUTH_URL || process.env.SITE_URL || 'http://localhost:3000',
-  siteUrl: process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://www.badgeyt.com',
+  siteUrl,
   
-  // Email Configuration
+  // Email Configuration (legacy addresses kept until mail is migrated)
   fromEmail: process.env.FROM_EMAIL || 'noreply@badgeyt.com',
   adminEmail: process.env.ADMIN_EMAIL || 'hello@badgeyt.com',
   
@@ -38,7 +43,8 @@ export const appConfig = {
   metadata: {
     title: name,
     description,
-    keywords: process.env.APP_KEYWORDS || 'youtube,thumbnails,badges,milestones,badgeyt',
+    keywords:
+      process.env.APP_KEYWORDS || 'youtube,thumbnails,badges,milestones,badgemilestone',
     author: process.env.APP_AUTHOR || name,
     ogImage: process.env.OG_IMAGE || '/og-image.png',
   },

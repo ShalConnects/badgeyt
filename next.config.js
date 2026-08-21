@@ -26,6 +26,31 @@ const nextConfig = {
       },
     ]
   },
+  async redirects() {
+    const apex = 'https://badgemilestone.app/:path*'
+    // Keep google*.html reachable on www — Search Console HTML verify fails on 301.
+    const notGoogleHtml = '/:path((?!google[^/]+\\.html$).*)'
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.badgeyt.com' }],
+        destination: apex,
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'badgeyt.com' }],
+        destination: apex,
+        permanent: true,
+      },
+      {
+        source: notGoogleHtml,
+        has: [{ type: 'host', value: 'www.badgemilestone.app' }],
+        destination: apex,
+        permanent: true,
+      },
+    ]
+  },
 }
 
 // Sentry only when DSN is configured (keeps local/CI builds lean)

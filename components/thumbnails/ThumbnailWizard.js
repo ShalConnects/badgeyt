@@ -38,6 +38,7 @@ import BadgeStage from '@/components/thumbnails/BadgeStage'
 import TextFontModal from '@/components/thumbnails/TextFontModal'
 import Link from 'next/link'
 import { FREE_PNG_LIFETIME } from '@/config/plans'
+import { appConfig } from '@/config/app'
 
 const STEPS = ['Channel', 'Scan', 'Compose', 'Done']
 const inputClass =
@@ -609,7 +610,7 @@ export default function ThumbnailWizard() {
     try {
       if (mode === 'zip') {
         const blob = await api('/api/export/zip', batchBody(items))
-        downloadBlob(blob, 'badgeyt.zip')
+        downloadBlob(blob, appConfig.exportZipName)
         rememberExports(items.map((i) => byId.get(i.videoId)).filter(Boolean))
         showToast(`Downloaded ZIP with ${items.length} thumbnail${items.length === 1 ? '' : 's'}`)
         setStep(3)

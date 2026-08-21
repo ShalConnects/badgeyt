@@ -1,5 +1,6 @@
 import { getSupabase } from '@/libs/supabase'
 import { mapUser, toUserRow } from '@/libs/db/map'
+import { formatDbError, logAuth } from '@/libs/logger'
 
 function db() {
   return getSupabase().from('users')
@@ -30,11 +31,15 @@ export async function findUserById(id, { withSecrets = false } = {}) {
 }
 
 export async function findUserByEmail(email, { withSecrets = false } = {}) {
+  const normalized = String(email).toLowerCase().trim()
   const { data, error } = await db()
     .select('*')
-    .eq('email', String(email).toLowerCase().trim())
+    .eq('email', normalized)
     .maybeSingle()
-  if (error) throw error
+  if (error) {
+    logAuth('db:findUserByEmail:error', { email: normalized, dbError: formatDbError(error) })
+    throw error
+  }
   const user = mapUser(data)
   if (user && !withSecrets) {
     delete user.password
@@ -62,8 +67,18 @@ export async function findUser(filter, { withSecrets = false } = {}) {
 export async function createUser(fields) {
   const row = toUserRow(fields)
   delete row.updated_at
+  logAuth('db:createUser:attempt', {
+    email: fields?.email || row.email || null,
+    columns: Object.keys(row),
+  })
   const { data, error } = await db().insert(row).select('*').single()
-  if (error) throw error
+  if (error) {
+    logAuth('db:createUser:error', {
+      email: fields?.email || row.email || null,
+      dbError: formatDbError(error),
+    })
+    throw error
+  }
   const user = mapUser(data)
   delete user.password
   return user
@@ -73,17 +88,26 @@ export async function updateUser(filter, patch) {
   const row = toUserRow(patch)
   let q = applyFilter(db().update(row), filter).select('*').maybeSingle()
   const { data, error } = await q
-  if (error) throw error
+  if (error) {
+    logAuth('db:updateUser:error', { filter, dbError: formatDbError(error) })
+    throw error
+  }
   return mapUser(data)
 }
 
 /** Upsert by email — insert defaults + merge set fields. */
 export async function upsertUserByEmail(email, { set = {}, setOnInsert = {} } = {}) {
   const normalized = String(email).toLowerCase().trim()
+  logAuth('db:upsertUserByEmail:start', { email: normalized })
   const existing = await findUserByEmail(normalized, { withSecrets: true })
   if (existing) {
+    logAuth('db:upsertUserByEmail:update', { email: normalized, userId: existing.id })
     return updateUser({ id: existing.id }, set)
   }
+  logAuth('db:upsertUserByEmail:create', {
+    email: normalized,
+    name: setOnInsert.name || normalized.split('@')[0],
+  })
   return createUser({
     email: normalized,
     name: setOnInsert.name || normalized.split('@')[0],

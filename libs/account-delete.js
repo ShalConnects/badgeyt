@@ -3,6 +3,7 @@ import { deleteProjectsForUser } from '@/libs/db/projects'
 import { stripe } from '@/libs/stripe'
 import { cancelLemonSubscription } from '@/libs/lemonsqueezy'
 import { logError, logInfo } from '@/libs/logger'
+import { appConfig } from '@/config/app'
 
 export async function hardDeleteUser(userId) {
   await deleteProjectsForUser(userId)
@@ -68,7 +69,9 @@ export async function requestAccountDeletion(userId, confirmation) {
     }
   } catch (error) {
     logError('billing cancel failed during account delete', error)
-    throw new Error('Could not cancel subscription. Try again or email hello@badgeyt.com')
+    throw new Error(
+      `Could not cancel subscription. Try again or email ${appConfig.supportEmail}`
+    )
   }
 
   if (!deletionScheduledAt) {

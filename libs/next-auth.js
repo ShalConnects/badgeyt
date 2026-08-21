@@ -2,14 +2,44 @@ import GoogleProvider from 'next-auth/providers/google'
 import GitHubProvider from 'next-auth/providers/github'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { findUserByEmail, upsertUserByEmail } from '@/libs/db/users'
-import { logError } from './logger'
+import { logAuth, logError, formatDbError } from './logger'
 import { verifyPassword } from './password'
 import { consumeMagicToken } from './magic-link'
 import { saveYouTubeAuth, YOUTUBE_AUTH_SCOPES } from './youtube-auth'
 
 const LOG = '[next-auth]'
-const debugAuth = (...args) => {
-  if (process.env.NODE_ENV === 'development') console.log(LOG, ...args)
+const debugAuth = (step, context = {}) => {
+  logAuth(step, context)
+  if (process.env.NODE_ENV === 'development') console.log(LOG, step, context)
+}
+
+function supabaseEnvSnapshot() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || ''
+  let urlHost = null
+  try {
+    urlHost = url ? new URL(url).host : null
+  } catch {
+    urlHost = 'invalid-url'
+  }
+  return {
+    hasSupabaseUrl: Boolean(url),
+    hasServiceRoleKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+    supabaseHost: urlHost,
+  }
+}
+
+function oauthAccountSnapshot(account) {
+  if (!account) return null
+  const scope = account.scope || ''
+  return {
+    provider: account.provider,
+    type: account.type,
+    hasAccessToken: Boolean(account.access_token),
+    hasRefreshToken: Boolean(account.refresh_token),
+    scopeList: scope ? scope.split(/\s+/).filter(Boolean) : [],
+    hasYoutubeUpload: scope.includes('youtube.upload'),
+    hasYoutubeReadonly: scope.includes('youtube.readonly'),
+  }
 }
 
 function oauthProviders() {
@@ -98,41 +128,68 @@ export const authOptions = {
   ],
   callbacks: {
     async signIn({ user, account }) {
+      const email = user?.email?.toLowerCase() || null
       debugAuth('signIn:start', {
-        provider: account?.provider || null,
-        type: account?.type || null,
-        hasAccessToken: Boolean(account?.access_token),
-        hasRefreshToken: Boolean(account?.refresh_token),
+        email,
+        userId: user?.id || null,
+        ...supabaseEnvSnapshot(),
+        account: oauthAccountSnapshot(account),
       })
       if (!user?.email) {
-        debugAuth('signIn:deny-no-email')
+        debugAuth('signIn:deny', {
+          reason: 'missing-email',
+          nextAuthError: 'AccessDenied',
+          account: oauthAccountSnapshot(account),
+        })
         return false
       }
       try {
-        await upsertUserByEmail(user.email, {
+        debugAuth('signIn:upsert-attempt', { email })
+        const dbUser = await upsertUserByEmail(user.email, {
           setOnInsert: {
             name: user.name || user.email.split('@')[0],
             email: user.email.toLowerCase(),
             image: user.image,
           },
         })
-        debugAuth('signIn:user-upserted')
+        debugAuth('signIn:user-upserted', {
+          email,
+          userId: dbUser?.id || null,
+        })
       } catch (error) {
-        logError('Sign in upsert error', error)
-        if (/SUPABASE|fetch failed|ECONNREFUSED/i.test(error.message || '')) {
+        const dbError = formatDbError(error)
+        const isConfigError = /SUPABASE|fetch failed|ECONNREFUSED/i.test(error.message || '')
+        logError('Sign in upsert error', error, {
+          email,
+          dbError,
+          isConfigError,
+          ...supabaseEnvSnapshot(),
+        })
+        debugAuth('signIn:deny', {
+          reason: isConfigError ? 'supabase-config' : 'user-upsert-failed',
+          nextAuthError: isConfigError ? 'Configuration' : 'AccessDenied',
+          email,
+          dbError,
+        })
+        if (isConfigError) {
           return `/auth/error?error=Configuration`
         }
         return false
       }
       if (account?.provider === 'google') {
         try {
+          debugAuth('signIn:youtube-save-attempt', { email })
           await saveYouTubeAuth(user.email, account)
-          debugAuth('signIn:youtube-saved')
+          debugAuth('signIn:youtube-saved', { email })
         } catch (error) {
-          logError('YouTube auth save error', error)
+          logError('YouTube auth save error', error, {
+            email,
+            dbError: formatDbError(error),
+            account: oauthAccountSnapshot(account),
+          })
         }
       }
-      debugAuth('signIn:allow')
+      debugAuth('signIn:allow', { email })
       return true
     },
     async jwt({ token, user, account, trigger }) {

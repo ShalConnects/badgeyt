@@ -95,6 +95,27 @@ export function logDebug(message, context = {}) {
   }
 }
 
+/** Normalize PostgREST / Supabase errors for structured logs. */
+export function formatDbError(error) {
+  if (!error) return null
+  return {
+    name: error.name,
+    message: error.message,
+    code: error.code,
+    details: error.details,
+    hint: error.hint,
+  }
+}
+
+/**
+ * Auth flow tracing — always logged so Vercel/server logs show sign-in steps.
+ * Set AUTH_DEBUG=false to silence.
+ */
+export function logAuth(step, context = {}) {
+  if (process.env.AUTH_DEBUG === 'false') return
+  console.log(formatLog(LOG_LEVELS.INFO, `[auth] ${step}`, { area: 'auth', ...context }))
+}
+
 /**
  * Log API request
  */

@@ -11,6 +11,7 @@ const description =
 const siteUrl =
   process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://badgemilestone.app'
 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '')
+const contactEmail = process.env.SUPPORT_EMAIL || 'hello@shalconnects.com'
 
 export const appConfig = {
   // App Information
@@ -24,13 +25,13 @@ export const appConfig = {
   url: process.env.NEXTAUTH_URL || process.env.SITE_URL || 'http://localhost:3000',
   siteUrl,
   
-  // Email Configuration (legacy addresses kept until mail is migrated)
-  fromEmail: process.env.FROM_EMAIL || 'noreply@badgeyt.com',
-  adminEmail: process.env.ADMIN_EMAIL || 'hello@badgeyt.com',
+  // Email Configuration
+  fromEmail: process.env.FROM_EMAIL || contactEmail,
+  adminEmail: process.env.ADMIN_EMAIL || contactEmail,
   
   // Branding
   companyName: process.env.COMPANY_NAME || name,
-  supportEmail: process.env.SUPPORT_EMAIL || 'hello@badgeyt.com',
+  supportEmail: contactEmail,
   brand: {
     logo: '/brand/badgeyt-mark.png',
     icon: '/brand/badgeyt-icon-32.png',

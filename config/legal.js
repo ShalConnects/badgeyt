@@ -1,6 +1,6 @@
 import { appConfig } from '@/config/app'
 
-const contact = process.env.SUPPORT_EMAIL || 'hello@badgeyt.com'
+const contact = appConfig.supportEmail
 const site = appConfig.shortName
 
 /** Shared legal docs — Privacy + Terms */

@@ -1,5 +1,8 @@
-import Image from 'next/image'
+'use client'
+
+import { useRef, useState } from 'react'
 import Link from 'next/link'
+import { Play } from 'lucide-react'
 import ButtonGradient from './ButtonGradient'
 import { appConfig } from '@/config/app'
 import { marketing } from '@/config/marketing'
@@ -7,17 +10,26 @@ import { marketing } from '@/config/marketing'
 const { hero } = marketing
 
 export default function Hero() {
+  const videoRef = useRef(null)
+  const [playing, setPlaying] = useState(false)
+
+  const handlePlayClick = () => {
+    const el = videoRef.current
+    if (!el) return
+    el.play().catch(() => {})
+  }
+
   return (
     <section id="hero" className="border-b border-border py-10 sm:py-14 lg:py-20">
-      <div className="page-x mx-auto grid max-w-7xl items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="motion-safe:animate-hero-rise lg:col-span-5">
+      <div className="page-x mx-auto flex max-w-7xl flex-col gap-8 sm:gap-12">
+        <div className="motion-safe:animate-hero-rise mx-auto w-full max-w-3xl text-center">
           <h1 className="display-title leading-[1.08] tracking-[-0.03em]">
             {hero.title} <span className="highlight-mark">{hero.highlight}</span>
           </h1>
-          <p className="mt-4 max-w-md text-base text-muted-foreground sm:mt-5 sm:text-lg">
-            {appConfig.description}
+          <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground sm:mt-5 sm:text-lg">
+            {hero.subtitle}
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4">
             <ButtonGradient href={hero.ctaHref}>{hero.ctaLabel}</ButtonGradient>
             <Link
               href={hero.secondaryHref}
@@ -29,22 +41,39 @@ export default function Hero() {
           <p className="mt-3 text-sm text-muted-foreground">{hero.urgency}</p>
         </div>
 
-        <div className="min-w-0 lg:col-span-7">
-          <div className="relative aspect-video overflow-hidden rounded-lg bg-secondary shadow-[0_20px_50px_-24px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
-            <Image
-              src={appConfig.brand.hero}
-              alt="Creator pointing at a 1 Million views milestone badge on a thumbnail"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className="object-cover object-center motion-safe:animate-hero-zoom"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-transparent"
-              aria-hidden
-            />
+        <div className="mx-auto min-w-0 w-[94%] sm:w-[90%] md:w-[80%] lg:w-[70%]">
+          <div className="relative aspect-video overflow-hidden rounded-md bg-secondary shadow-[0_16px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 sm:rounded-lg sm:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.45)]">
+            <video
+              ref={videoRef}
+              className="absolute inset-0 h-full w-full scale-[1.15] object-cover object-[55%_55%] sm:scale-[1.12] sm:object-center"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={appConfig.brand.heroPoster}
+              aria-label="BadgeMilestone demo: scan a channel, stamp a milestone badge, export or push"
+              onPlaying={() => setPlaying(true)}
+            >
+              <source src={appConfig.brand.heroVideo} type="video/mp4" />
+            </video>
+
+            <button
+              type="button"
+              onClick={handlePlayClick}
+              aria-label="Play demo video"
+              className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300 ${
+                playing
+                  ? 'pointer-events-none opacity-0'
+                  : 'opacity-100'
+              }`}
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm sm:h-16 sm:w-16">
+                <Play className="ml-0.5 h-5 w-5 fill-current sm:h-7 sm:w-7" aria-hidden />
+              </span>
+            </button>
           </div>
-          <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:text-xs sm:tracking-[0.18em]">
+          <p className="mt-3 text-center text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:text-xs sm:tracking-[0.18em]">
             scan → stamp → export then push
           </p>
         </div>

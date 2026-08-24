@@ -8,3 +8,4 @@ export const btnPrimary =
 
 export const btnOAuth =
   'flex w-full items-center justify-center gap-2.5 rounded-md border border-input bg-background px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted'
+

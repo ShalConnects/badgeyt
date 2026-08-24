@@ -1,6 +1,6 @@
 /**
- * Guest (pre-auth) export history — same shape intent as YtProject.
- * Swap this module for /api/projects when login is wired.
+ * Guest (pre-auth / free) export history — same shape as cloud projects.
+ * Pro sync goes through libs/projects.js on top of these helpers.
  */
 
 const KEY = 'yt-guest-projects'

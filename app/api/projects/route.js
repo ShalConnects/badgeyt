@@ -5,7 +5,7 @@ import { handleApiError } from '@/libs/api'
 import { createYtProjectSchema, validateSchema } from '@/libs/validation-schemas'
 import { withApiLogging } from '@/libs/api-middleware'
 import { rateLimit, rateLimitPresets } from '@/libs/rate-limit'
-import { listProjectsForUser, createProject } from '@/libs/db/projects'
+import { listProjectsForUser, findProjectByChannel, upsertProject } from '@/libs/db/projects'
 
 async function requireProAuth(request) {
   const auth = await requireAuth()
@@ -24,6 +24,13 @@ async function handleGet(request) {
   try {
     const auth = await requireProAuth(request)
     if (auth instanceof NextResponse) return auth
+
+    const channelId = new URL(request.url).searchParams.get('channelId')
+    if (channelId) {
+      const project = await findProjectByChannel(auth.session.user.id, channelId)
+      return NextResponse.json({ project: project || null })
+    }
+
     const projects = await listProjectsForUser(auth.session.user.id)
     return NextResponse.json({ projects })
   } catch (error) {
@@ -47,7 +54,7 @@ async function handlePost(request) {
       )
     }
 
-    const project = await createProject({
+    const project = await upsertProject({
       ...validation.data,
       userId: auth.session.user.id,
     })

@@ -5,9 +5,10 @@
  */
 
 const name = process.env.APP_NAME || 'BadgeMilestone'
-const description =
-  process.env.APP_DESCRIPTION ||
-  `Turn views into social proof: scan, badge, and export milestone thumbnails in one click.`
+/** Shared product one-liner — SEO + landing hero/CTA */
+export const productPitch =
+  'Scan a channel, stamp 100K / 1M / 10M from real view counts, export PNGs, or push to videos you own.'
+const description = process.env.APP_DESCRIPTION || productPitch
 const siteUrl =
   process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://badgemilestone.app'
 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '')
@@ -37,6 +38,8 @@ export const appConfig = {
     icon: '/brand/badgeyt-icon-32.png',
     googleLogo: '/brand/badgeyt-mark-120.png',
     hero: '/brand/yt-badges-hero-thumb.png',
+    heroVideo: '/brand/hero-demo.mp4',
+    heroPoster: '/brand/yt-badges-hero-thumb.png',
     heroBadge: '/brand/yt-badges-seal-1m.png',
   },
   

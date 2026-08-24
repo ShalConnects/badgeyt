@@ -178,6 +178,7 @@ export const createYtProjectSchema = z.object({
       scale: z.coerce.number().min(0.4).max(1.6).default(1),
       rotate: rotateSchema,
       bottomText: z.string().trim().max(40).default('VIEWS'),
+      locale: z.enum(['en', 'bn']).optional(),
     })
     .optional(),
   selectedVideos: z
@@ -187,6 +188,12 @@ export const createYtProjectSchema = z.object({
         title: z.string().optional(),
         viewCount: z.number().optional(),
         thumbnailUrl: z.string().optional(),
+        badgeId: badgeIdSchema.optional(),
+        locale: z.enum(['en', 'bn']).optional(),
+        offset: offsetSchema.optional(),
+        scale: z.coerce.number().min(0.4).max(1.6).optional(),
+        rotate: rotateSchema.optional(),
+        updatedAt: z.coerce.number().optional(),
       })
     )
     .max(50)

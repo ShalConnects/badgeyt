@@ -1,49 +1,50 @@
 /** Marketing + shell copy — Hero / Features / CTA / FAQ / Pricing / Tool */
 
-import { appConfig } from '@/config/app'
+import { appConfig, productPitch } from '@/config/app'
 import { FREE_PNG_LIFETIME } from '@/config/plans'
 import { EXPORT_ZIP_MAX } from '@/libs/badges'
 
 export const marketing = {
   tool: {
     title: 'Milestone badges',
-    subtitle: 'Scan a channel, stamp the badge, then export PNGs or push to YouTube.',
+    subtitle: productPitch,
   },
   hero: {
-    title: 'Badge your milestones in minutes,',
-    highlight: 'not hours',
+    title: 'Put badges on your YouTube video thumbnails in',
+    highlight: 'minutes',
+    subtitle: productPitch,
     ctaHref: '/tool',
-    ctaLabel: 'Scan your channel',
+    ctaLabel: 'Try free',
     secondaryHref: '#how-it-works',
     secondaryLabel: 'How it works',
-    proofCount: '2,400+',
-    proofLabel: 'creators stamp faster',
     urgency: `${FREE_PNG_LIFETIME} free PNGs · Upgrade for ZIP & push`,
   },
   features: {
     id: 'how-it-works',
     title: 'From channel to badged thumbnail',
-    subtitle: 'Scan a channel, stamp the milestone, export or push to YouTube.',
+    subtitle: 'Three steps. Real view counts. Studio-ready files.',
     items: [
       {
         title: 'Scan',
-        description: 'Paste a channel or @handle. Keep videos above your view floor.',
+        description:
+          'Paste a channel or @handle. Keep videos above your minimum views (e.g. 100K).',
       },
       {
         title: 'Stamp',
-        description: 'Corner tag, big number, ribbon seal, or lower bar — built for tiny thumbs.',
+        description:
+          'Drop a clear 100K / 1M / 10M badge on the live thumbnail preview.',
       },
       {
         title: 'Export',
-        description: 'Download PNGs or a ZIP, or push to owned YouTube videos.',
+        description: 'Download PNGs or a ZIP, or push to videos you own.',
       },
     ],
   },
   cta: {
     title: 'Ready to badge your hits?',
-    subtitle: 'Set a view floor, stamp the milestone, export or push to YouTube.',
+    subtitle: productPitch,
     ctaHref: '/tool',
-    ctaLabel: 'Scan your channel',
+    ctaLabel: 'Try free',
     note: `Free: ${FREE_PNG_LIFETIME} PNGs lifetime · Pro: ZIP + push`,
   },
   faq: {
@@ -51,7 +52,7 @@ export const marketing = {
     subtitle: 'Straight answers about milestone badges.',
   },
   pricing: {
-    title: 'Price it like a tool, not a course',
+    title: 'Simple pricing',
     subtitle: 'Start free on real channels. Upgrade when you batch exports or push to YouTube.',
     note: 'Push uses Google sign-in for videos you own. Cancel anytime. Cloud project saves are Pro.',
     plans: [
@@ -97,7 +98,7 @@ export const marketing = {
     {
       question: 'How do you find high-view videos?',
       answer:
-        'We resolve your channel with the YouTube Data API, scan uploads, and keep videos above the view floor you set.',
+        'We resolve your channel with the YouTube Data API, scan uploads, and keep videos above the minimum views you set.',
     },
     {
       question: 'Will the badge text match my real views?',

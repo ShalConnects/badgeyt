@@ -30,7 +30,7 @@ import {
   colorPayload,
   themeForColorMode,
 } from '@/libs/badge-theme'
-import { getGuestProject, recordGuestExports } from '@/libs/guest-projects'
+import { loadProject, rememberProjectExports } from '@/libs/projects'
 import Modal from '@/components/Modal'
 import Toast from '@/components/Toast'
 import BetterIcon from '@/components/BetterIcon'
@@ -139,6 +139,7 @@ export default function ThumbnailWizard() {
 
   const isPro = Boolean(entitlement?.hasAccess ?? session?.user?.hasAccess)
   const pngRemaining = isPro ? null : (entitlement?.pngRemaining ?? FREE_PNG_LIFETIME)
+  const wasProRef = useRef(isPro)
 
   const selectedList = useMemo(
     () => videos.filter((v) => selected.has(v.id)),
@@ -227,6 +228,14 @@ export default function ThumbnailWizard() {
     }
   }, [authStatus])
 
+  // After Free → Pro, reload current channel from cloud once
+  useEffect(() => {
+    const upgraded = isPro && !wasProRef.current
+    wasProRef.current = isPro
+    if (upgraded && channel?.id) void loadProjectIntoUi(channel.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on Pro flip
+  }, [isPro])
+
   function selectAll(on) {
     setSelected(on ? idsOf(videos) : new Set())
   }
@@ -314,7 +323,7 @@ export default function ThumbnailWizard() {
       setScanned(0)
       setPageToken(null)
       setSelected(new Set())
-      loadGuest(ch.id)
+      await loadProjectIntoUi(ch.id)
       setStep(1)
       ownedBootstrapped.current = channelId
     } catch (e) {
@@ -332,8 +341,8 @@ export default function ThumbnailWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- bootstrap once per connected channel
   }, [authStatus, ytConnected, ytChannelId])
 
-  function loadGuest(channelId) {
-    const p = getGuestProject(channelId)
+  async function loadProjectIntoUi(channelId) {
+    const p = await loadProject(channelId, { cloud: isPro })
     setExportsMap(p?.exports || {})
     if (!p) return
     const id = p.badgeId || 'seal'
@@ -348,21 +357,29 @@ export default function ThumbnailWizard() {
     )
   }
 
-  function rememberExports(list) {
+  async function rememberExports(list) {
     if (!channel || !list.length) return
-    const p = recordGuestExports({
-      channelId: channel.id,
-      channelTitle: channel.title,
-      channelThumb: channel.thumbnail,
-      minViews,
-      badgeId,
-      locale,
-      offset,
-      scale,
-      rotate,
-      videos: list,
-    })
-    setExportsMap(p?.exports || {})
+    try {
+      const p = await rememberProjectExports(
+        {
+          channelId: channel.id,
+          channelTitle: channel.title,
+          channelThumb: channel.thumbnail,
+          minViews,
+          badgeId,
+          locale,
+          offset,
+          scale,
+          rotate,
+          videos: list,
+        },
+        { cloud: isPro }
+      )
+      setExportsMap(p?.exports || {})
+    } catch (e) {
+      setExportsMap(e.local?.exports || {})
+      showToast(e.message || 'Cloud save failed', 'error')
+    }
   }
 
   function editExport(videoId) {
@@ -389,7 +406,7 @@ export default function ThumbnailWizard() {
       setScanned(0)
       setPageToken(null)
       setSelected(new Set())
-      loadGuest(ch.id)
+      await loadProjectIntoUi(ch.id)
       setStep(1)
     } catch (e) {
       setError(e.message)
@@ -494,7 +511,7 @@ export default function ThumbnailWizard() {
         fileName: video.title,
       })
       downloadBlob(blob, `${video.id}.png`)
-      rememberExports([video])
+      await rememberExports([video])
       showToast('Downloaded preview PNG')
       const ent = await fetch('/api/account/entitlement').then((r) => (r.ok ? r.json() : null))
       if (ent) setEntitlement(ent)
@@ -611,12 +628,12 @@ export default function ThumbnailWizard() {
       if (mode === 'zip') {
         const blob = await api('/api/export/zip', batchBody(items))
         downloadBlob(blob, appConfig.exportZipName)
-        rememberExports(items.map((i) => byId.get(i.videoId)).filter(Boolean))
+        await rememberExports(items.map((i) => byId.get(i.videoId)).filter(Boolean))
         showToast(`Downloaded ZIP with ${items.length} thumbnail${items.length === 1 ? '' : 's'}`)
         setStep(3)
       } else {
         const data = await api('/api/youtube/push', batchBody(items))
-        rememberExports(pushList.filter((v) => data.results?.some((r) => r.videoId === v.id && r.ok)))
+        await rememberExports(pushList.filter((v) => data.results?.some((r) => r.videoId === v.id && r.ok)))
         const fail = data.failed || 0
         const pushed = data.pushed || 0
         if (fail) {

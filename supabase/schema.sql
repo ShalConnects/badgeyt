@@ -59,6 +59,22 @@ create table if not exists yt_projects (
 
 create index if not exists yt_projects_user_id_idx on yt_projects (user_id);
 
+-- One cloud project per user+channel (keep newest, then enforce)
+delete from yt_projects
+where id in (
+  select id from (
+    select id,
+      row_number() over (
+        partition by user_id, channel_id
+        order by updated_at desc, id desc
+      ) as rn
+    from yt_projects
+  ) ranked
+  where rn > 1
+);
+create unique index if not exists yt_projects_user_channel_uidx
+  on yt_projects (user_id, channel_id);
+
 -- Atomic free-tier PNG reservation (returns new count or null if denied)
 create or replace function consume_free_pngs(p_user_id uuid, p_n integer, p_limit integer)
 returns integer

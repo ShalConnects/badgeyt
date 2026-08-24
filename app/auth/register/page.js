@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { signIn } from 'next-auth/react'
 import AuthCard from '@/components/AuthCard'
 import AuthField from '@/components/auth/AuthField'
 import OAuthButtons from '@/components/auth/OAuthButtons'
+import { signInWithPassword } from '@/components/auth/actions'
 import { btnPrimary } from '@/components/auth/styles'
 
 export default function RegisterPage() {
@@ -19,24 +19,25 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      setError(data.error || 'Registration failed')
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Registration failed')
+      await signInWithPassword(email, password)
+    } catch (err) {
+      setError(err.message)
       setLoading(false)
-      return
     }
-    await signIn('credentials', { email, password, callbackUrl: '/dashboard' })
   }
 
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Start with free PNG exports"
+      subtitle="Sign up to export milestone badges"
       footer={
         <p className="text-center text-sm text-muted-foreground">
           Have an account?{' '}
@@ -46,11 +47,12 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <OAuthButtons callbackUrl="/dashboard" showDivider dividerLabel="or sign up with email" />
+      <OAuthButtons showDivider dividerLabel="or sign up with email" />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-destructive">{error}</p>}
         <AuthField
           label="Name"
+          hideLabel
           type="text"
           required
           autoComplete="name"
@@ -60,6 +62,7 @@ export default function RegisterPage() {
         />
         <AuthField
           label="Email"
+          hideLabel
           type="email"
           required
           autoComplete="email"
@@ -69,6 +72,7 @@ export default function RegisterPage() {
         />
         <AuthField
           label="Password"
+          hideLabel
           type="password"
           required
           minLength={8}

@@ -25,7 +25,9 @@ export default function AuthCard({ title, subtitle, children, footer }) {
             <h2 className="max-w-sm text-2xl font-extrabold leading-tight tracking-tight text-white xl:text-3xl">
               {panel.headline}
             </h2>
-            <p className="max-w-sm text-sm text-white/65">{panel.subtitle}</p>
+            {panel.subtitle ? (
+              <p className="max-w-sm text-sm text-white/65">{panel.subtitle}</p>
+            ) : null}
           </div>
           <ul className="space-y-2.5 text-sm text-white/80">
             {panel.bullets.map((item) => (

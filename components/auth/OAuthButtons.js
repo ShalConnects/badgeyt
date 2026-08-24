@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
+import { appConfig } from '@/config/app'
 import AuthDivider from './AuthDivider'
 import { btnOAuth } from './styles'
 
@@ -29,7 +30,7 @@ function GoogleIcon() {
 }
 
 export default function OAuthButtons({
-  callbackUrl = '/dashboard',
+  callbackUrl = appConfig.dashboardUrl,
   showDivider = false,
   dividerLabel = 'or continue with email',
 }) {

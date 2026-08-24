@@ -5,45 +5,25 @@ import Link from 'next/link'
 import AuthCard from '@/components/AuthCard'
 import AuthField from '@/components/auth/AuthField'
 import OAuthButtons from '@/components/auth/OAuthButtons'
+import { signInWithPassword } from '@/components/auth/actions'
 import { btnPrimary } from '@/components/auth/styles'
 
 export default function SignInPage() {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [sent, setSent] = useState(false)
 
-  async function handleMagic(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/auth/magic-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Failed to send magic link')
-      }
-      setSent(true)
+      await signInWithPassword(email, password)
     } catch (err) {
       setError(err.message)
-    } finally {
       setLoading(false)
     }
-  }
-
-  if (sent) {
-    return (
-      <AuthCard title="Check your email">
-        <p className="text-sm text-muted-foreground">
-          We sent a magic link to <strong className="text-foreground">{email}</strong>. Click it to
-          sign in.
-        </p>
-      </AuthCard>
-    )
   }
 
   return (
@@ -59,11 +39,12 @@ export default function SignInPage() {
         </p>
       }
     >
-      <OAuthButtons callbackUrl="/dashboard" showDivider dividerLabel="or continue with email" />
-      <form onSubmit={handleMagic} className="space-y-4">
+      <OAuthButtons showDivider dividerLabel="or continue with email" />
+      <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-destructive">{error}</p>}
         <AuthField
           label="Email"
+          hideLabel
           type="email"
           required
           autoComplete="email"
@@ -71,8 +52,19 @@ export default function SignInPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
+        <AuthField
+          label="Password"
+          hideLabel
+          type="password"
+          required
+          minLength={8}
+          autoComplete="current-password"
+          placeholder="Your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <button type="submit" className={btnPrimary} disabled={loading}>
-          {loading ? 'Sending…' : 'Send magic link'}
+          {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
     </AuthCard>

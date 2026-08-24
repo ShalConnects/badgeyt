@@ -23,7 +23,7 @@ export async function getEntitlement(userId) {
 export async function assertPro(userId) {
   const { hasAccess } = await getEntitlement(userId)
   if (hasAccess) return
-  const err = new Error('Pro required — upgrade to unlock ZIP and YouTube push')
+  const err = new Error('Pro required — upgrade to unlock ZIP, YouTube push, and cloud saves')
   err.name = 'ValidationError'
   throw err
 }

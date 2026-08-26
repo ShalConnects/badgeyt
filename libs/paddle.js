@@ -100,3 +100,14 @@ export async function cancelPaddleSubscription(subscriptionId) {
 export function paddleSubscriptionActive(status) {
   return status === 'active' || status === 'trialing'
 }
+
+/** Authenticated customer portal URL (invoices, payment method, cancel). */
+export async function createCustomerPortalSession(customerId, subscriptionId) {
+  const { data } = await paddleFetch(`/customers/${customerId}/portal-sessions`, {
+    method: 'POST',
+    ...(subscriptionId ? { body: { subscription_ids: [subscriptionId] } } : {}),
+  })
+  const url = data?.urls?.general?.overview
+  if (!url) throw new Error('Paddle portal URL missing')
+  return url
+}

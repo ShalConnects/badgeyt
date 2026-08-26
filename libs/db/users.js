@@ -11,6 +11,7 @@ function applyFilter(query, filter) {
   if (filter._id || filter.id) return query.eq('id', filter._id || filter.id)
   if (filter.email) return query.eq('email', String(filter.email).toLowerCase())
   if (filter.stripeCustomerId) return query.eq('stripe_customer_id', filter.stripeCustomerId)
+  if (filter.paddleCustomerId) return query.eq('paddle_customer_id', filter.paddleCustomerId)
   if (filter.lsCustomerId) return query.eq('ls_customer_id', filter.lsCustomerId)
   if (filter.magicTokenHash) return query.eq('magic_token_hash', filter.magicTokenHash)
   return query

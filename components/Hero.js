@@ -24,7 +24,9 @@ export default function Hero() {
       <div className="page-x mx-auto flex max-w-7xl flex-col gap-8 sm:gap-12">
         <div className="motion-safe:animate-hero-rise mx-auto w-full max-w-3xl text-center">
           <h1 className="display-title leading-[1.08] tracking-[-0.03em]">
-            {hero.title} <span className="highlight-mark">{hero.highlight}</span>
+            {hero.title}{' '}
+            <span className="highlight-mark">{hero.highlight}</span>{' '}
+            {hero.titleAfter}
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground sm:mt-5 sm:text-lg">
             {hero.subtitle}

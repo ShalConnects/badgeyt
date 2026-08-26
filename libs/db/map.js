@@ -7,6 +7,7 @@ const USER_MAP = {
   password: 'password',
   image: 'image',
   stripe_customer_id: 'stripeCustomerId',
+  paddle_customer_id: 'paddleCustomerId',
   ls_customer_id: 'lsCustomerId',
   ls_variant_id: 'lsVariantId',
   ls_subscription_id: 'lsSubscriptionId',

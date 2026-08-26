@@ -2,6 +2,7 @@ import { findUserById, findUser, updateUser, deleteUserById } from '@/libs/db/us
 import { deleteProjectsForUser } from '@/libs/db/projects'
 import { stripe } from '@/libs/stripe'
 import { cancelLemonSubscription } from '@/libs/lemonsqueezy'
+import { cancelPaddleSubscription } from '@/libs/paddle'
 import { logError, logInfo } from '@/libs/logger'
 import { appConfig } from '@/config/app'
 
@@ -62,7 +63,9 @@ export async function requestAccountDeletion(userId, confirmation) {
 
   let deletionScheduledAt = null
   try {
-    if (user.subscriptionId || user.stripeCustomerId) {
+    if (appConfig.paymentProvider === 'paddle' && user.subscriptionId) {
+      deletionScheduledAt = await cancelPaddleSubscription(user.subscriptionId)
+    } else if (user.subscriptionId || user.stripeCustomerId) {
       deletionScheduledAt = await stripePeriodEnd(user)
     } else if (user.lsSubscriptionId) {
       deletionScheduledAt = await cancelLemonSubscription(user.lsSubscriptionId)

@@ -84,6 +84,10 @@ export const appConfig = {
 
   // Payments (NEXT_PUBLIC_* so client checkout can read defaults)
   paymentProvider: process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'stripe',
+  paddleEnv: process.env.NEXT_PUBLIC_PADDLE_ENV === 'live' ? 'live' : 'sandbox',
+  paddlePrices: {
+    pro: process.env.NEXT_PUBLIC_PADDLE_PRICE_PRO || '',
+  },
   stripePrices: {
     starter: process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER || '',
     pro:
@@ -106,9 +110,11 @@ export const appConfig = {
 /**
  * Get app name (with fallback)
  */
-export function getAppName() {
-  return appConfig.name
+export function getProPriceId() {
+  if (appConfig.paymentProvider === 'paddle') return appConfig.paddlePrices.pro
+  return appConfig.stripePrices.pro
 }
+
 
 /**
  * Get app description (with fallback)

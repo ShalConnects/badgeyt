@@ -81,11 +81,7 @@ export default function Pricing() {
                 {plan.cta}
               </ButtonGradient>
             ) : (
-              <ButtonCheckout
-                priceId={appConfig.stripePrices.pro}
-                provider={provider}
-                className="btn-primary mt-8 w-full"
-              >
+              <ButtonCheckout provider={provider} className="btn-primary mt-8 w-full">
                 {plan.cta}
               </ButtonCheckout>
             )}

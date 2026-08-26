@@ -8,6 +8,7 @@ create table if not exists users (
   password text,
   image text,
   stripe_customer_id text,
+  paddle_customer_id text,
   ls_customer_id text,
   ls_variant_id text,
   ls_subscription_id text,
@@ -29,6 +30,7 @@ create table if not exists users (
 );
 
 create index if not exists users_stripe_customer_id_idx on users (stripe_customer_id);
+create index if not exists users_paddle_customer_id_idx on users (paddle_customer_id);
 create index if not exists users_ls_customer_id_idx on users (ls_customer_id);
 create index if not exists users_magic_token_hash_idx on users (magic_token_hash);
 

@@ -10,8 +10,9 @@ export const marketing = {
     subtitle: productPitch,
   },
   hero: {
-    title: 'Put badges on your YouTube video thumbnails in',
-    highlight: 'minutes',
+    title: 'Put',
+    highlight: 'badges',
+    titleAfter: 'on your YouTube video thumbnails in minutes',
     subtitle: productPitch,
     ctaHref: '/tool',
     ctaLabel: 'Try free',

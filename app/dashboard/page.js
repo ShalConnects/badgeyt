@@ -77,11 +77,7 @@ export default async function Dashboard() {
           <p className="mt-1 text-sm text-muted-foreground">
             Unlock unlimited PNGs, batch ZIP, and YouTube push.
           </p>
-          <ButtonCheckout
-            priceId={appConfig.stripePrices.pro}
-            provider={appConfig.paymentProvider}
-            className="btn-primary mt-5 w-full"
-          >
+          <ButtonCheckout provider={appConfig.paymentProvider} className="btn-primary mt-5 w-full">
             Upgrade now
           </ButtonCheckout>
         </section>

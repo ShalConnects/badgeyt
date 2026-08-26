@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { appConfig } from '@/config/app'
+import { appConfig, getProPriceId } from '@/config/app'
 
 const SIGNIN = '/auth/signin'
 
@@ -15,7 +15,7 @@ function lemonCheckoutUrl(email) {
 }
 
 export default function ButtonCheckout({
-  priceId,
+  priceId = getProPriceId(),
   provider = appConfig.paymentProvider,
   children,
   className = '',
@@ -29,7 +29,7 @@ export default function ButtonCheckout({
       return
     }
 
-    if (provider === 'stripe' && !priceId) {
+    if ((provider === 'stripe' || provider === 'paddle') && !priceId) {
       window.location.href = '/auth/register'
       return
     }
@@ -38,6 +38,18 @@ export default function ButtonCheckout({
     try {
       if (provider === 'lemonsqueezy') {
         window.location.href = lemonCheckoutUrl(session.user?.email)
+        return
+      }
+
+      if (provider === 'paddle') {
+        const response = await fetch('/api/paddle/create-checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priceId }),
+        })
+        const { url, error } = await response.json()
+        if (!response.ok || !url) throw new Error(error || 'Checkout failed')
+        window.location.href = url
         return
       }
 

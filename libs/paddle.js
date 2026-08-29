@@ -49,19 +49,17 @@ export async function paddleFetch(path, { method = 'GET', body } = {}) {
   return data
 }
 
-/** Hosted checkout URL for a subscription price. */
-export async function createCheckoutTransaction({ userId, email, priceId, successUrl }) {
+/** Create a transaction; open it with Paddle.js (transactionId), not checkout.url. */
+export async function createCheckoutTransaction({ userId, email, priceId }) {
   const payload = {
     items: [{ price_id: priceId, quantity: 1 }],
     custom_data: { userId: String(userId) },
-    checkout: { url: successUrl },
   }
   if (email) payload.customer = { email: email.toLowerCase() }
 
   const { data } = await paddleFetch('/transactions', { method: 'POST', body: payload })
-  const url = data?.checkout?.url
-  if (!url) throw new Error('Paddle checkout URL missing')
-  return { url, transactionId: data.id }
+  if (!data?.id) throw new Error('Paddle transaction id missing')
+  return { transactionId: data.id }
 }
 
 export function verifyPaddleWebhook(rawBody, signatureHeader) {

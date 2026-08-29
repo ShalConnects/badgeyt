@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { appConfig, getProPriceId } from '@/config/app'
+import { openPaddleCheckout } from '@/libs/paddle-browser'
 
 const SIGNIN = '/auth/signin'
 
@@ -47,9 +48,11 @@ export default function ButtonCheckout({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ priceId }),
         })
-        const { url, error } = await response.json()
-        if (!response.ok || !url) throw new Error(error || 'Checkout failed')
-        window.location.href = url
+        const { transactionId, error } = await response.json()
+        if (!response.ok || !transactionId) throw new Error(error || 'Checkout failed')
+        await openPaddleCheckout(transactionId, {
+          successUrl: `${window.location.origin}${appConfig.dashboardUrl}?success=true`,
+        })
         return
       }
 

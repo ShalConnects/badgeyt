@@ -85,6 +85,7 @@ export const appConfig = {
   // Payments (NEXT_PUBLIC_* so client checkout can read defaults)
   paymentProvider: process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'stripe',
   paddleEnv: process.env.NEXT_PUBLIC_PADDLE_ENV === 'live' ? 'live' : 'sandbox',
+  paddleClientToken: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '',
   paddlePrices: {
     pro: process.env.NEXT_PUBLIC_PADDLE_PRICE_PRO || '',
   },

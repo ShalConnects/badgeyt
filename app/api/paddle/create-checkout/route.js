@@ -4,7 +4,6 @@ import { handleApiError } from '@/libs/api'
 import { withApiLogging } from '@/libs/api-middleware'
 import { rateLimit, rateLimitPresets } from '@/libs/rate-limit'
 import { assertAllowedPriceId, createCheckoutTransaction } from '@/libs/paddle'
-import { getUrl, appConfig } from '@/config/app'
 import { z } from 'zod'
 import { validateSchema } from '@/libs/validation-schemas'
 
@@ -40,14 +39,13 @@ async function handlePost(request) {
     }
 
     const priceId = assertAllowedPriceId(validation.data.priceId)
-    const { url } = await createCheckoutTransaction({
+    const { transactionId } = await createCheckoutTransaction({
       userId,
       email: session.user?.email,
       priceId,
-      successUrl: `${getUrl(appConfig.dashboardUrl)}?success=true`,
     })
 
-    return NextResponse.json({ url })
+    return NextResponse.json({ transactionId })
   } catch (error) {
     const errorResponse = handleApiError(error)
     if (errorResponse) return errorResponse

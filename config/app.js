@@ -71,6 +71,7 @@ export const appConfig = {
 
   /** Other products from the same maker (footer). */
   makerProducts: [
+    { name: 'BeBetterYou', href: 'https://www.bebetteryou.online/' },
     { name: 'Balanze', href: 'https://balanze.cash/' },
     {
       name: 'Screen Time',

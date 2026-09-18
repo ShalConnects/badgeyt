@@ -16,6 +16,7 @@
     "@sentry/nextjs": "^7.80.0",
     "@stripe/stripe-js": "^4.10.0",
     "@supabase/supabase-js": "^2.111.0",
+    "@vercel/analytics": "^2.0.1",
     "bcryptjs": "^2.4.3",
     "jszip": "^3.10.1",
     "lucide-react": "^1.27.0",

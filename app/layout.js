@@ -1,5 +1,6 @@
 import './globals.css'
 import { Bricolage_Grotesque, Noto_Sans_Bengali } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 import LayoutClient from '@/components/LayoutClient'
 import { buildMetadata } from '@/libs/seo'
 import '@/libs/env-validation'
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${bricolage.variable} ${notoBengali.variable}`}>
       <body className="font-sans">
         <LayoutClient>{children}</LayoutClient>
+        <Analytics />
       </body>
     </html>
   )

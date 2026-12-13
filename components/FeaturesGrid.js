@@ -17,7 +17,7 @@ export default function FeaturesGrid() {
         </p>
       </div>
 
-      <div className="mt-8 max-w-4xl sm:mt-10">
+      <div className="mx-auto mt-8 max-w-4xl sm:mt-10">
         <DemoVideo
           src={appConfig.brand.demoVideo}
           poster={appConfig.brand.demoPoster}

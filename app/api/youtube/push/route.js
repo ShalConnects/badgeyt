@@ -4,13 +4,15 @@ import { rateLimit, rateLimitPresets } from '@/libs/rate-limit'
 import { pushThumbnailsSchema, validateSchema } from '@/libs/validation-schemas'
 import { withApiLogging } from '@/libs/api-middleware'
 import { requireAuth } from '@/libs/auth-helpers'
-import { composeThumbnail } from '@/libs/compose-thumbnail'
+import { composeBatchItem, mapPool } from '@/libs/compose-batch'
 import { assertPro } from '@/libs/entitlements'
 import {
   filterOwnedVideoIds,
   getValidYouTubeToken,
   setVideoThumbnail,
 } from '@/libs/youtube-auth'
+
+export const maxDuration = 60
 
 async function handlePost(request) {
   try {
@@ -34,30 +36,9 @@ async function handlePost(request) {
       )
     }
 
-    const {
-      badgeId,
-      bottomText,
-      position,
-      offset,
-      scale,
-      rotate,
-      matchColors,
-      theme,
-      locale,
-      fontId,
-      fonts,
-      accentId,
-      smartPlace,
-      smartCorners,
-      items,
-    } = validation.data
-    console.log('[yt-push]', 'start', {
-      userId: auth.session.user.id,
-      itemCount: items.length,
-      badgeId,
-    })
-    const { accessToken, channelId } = await getValidYouTubeToken(auth.session.user.id)
-    console.log('[yt-push]', 'token-ok', { channelId })
+    const { items, ...opts } = validation.data
+    const userId = auth.session.user.id
+    const { accessToken, channelId } = await getValidYouTubeToken(userId)
 
     const owned = new Set(
       await filterOwnedVideoIds(
@@ -66,55 +47,23 @@ async function handlePost(request) {
         accessToken
       )
     )
-    console.log('[yt-push]', 'ownership', { owned: owned.size })
 
-    const results = []
-    for (const item of items) {
-      if (!owned.has(item.videoId)) {
-        console.log('[yt-push]', 'skip-not-owned', item.videoId)
-        results.push({ videoId: item.videoId, ok: false, error: 'Not owned by your channel' })
-        continue
-      }
+    const results = await mapPool(items, 2, async ({ videoId, ...item }) => {
+      if (!owned.has(videoId)) return { videoId, ok: false, error: 'Not owned by your channel' }
       try {
-        const png = await composeThumbnail({
-          videoId: item.videoId,
-          thumbnailUrl: item.thumbnailUrl,
-          badgeId,
-          topText: item.topText,
-          bottomText,
-          number: item.number,
-          unit: item.unit,
-          position,
-          offset: item.offset ?? offset,
-          scale,
-          rotate,
-          matchColors,
-          theme,
-          locale,
-          fontId,
-          fonts,
-          accentId,
-          smartPlace: item.offset ? false : smartPlace,
-          smartCorners,
-        })
-        await setVideoThumbnail(item.videoId, png, accessToken)
-        console.log('[yt-push]', 'ok', item.videoId)
-        results.push({ videoId: item.videoId, ok: true })
+        const png = await composeBatchItem(userId, { videoId, ...item }, opts)
+        await setVideoThumbnail(videoId, png, accessToken)
+        return { videoId, ok: true }
       } catch (e) {
-        console.log('[yt-push]', 'fail', item.videoId, e.message)
-        results.push({ videoId: item.videoId, ok: false, error: e.message || 'Push failed' })
+        return { videoId, ok: false, error: e.message || 'Push failed' }
       }
-    }
-
-    console.log('[yt-push]', 'done', {
-      pushed: results.filter((r) => r.ok).length,
-      failed: results.filter((r) => !r.ok).length,
     })
+    const pushed = results.filter((r) => r.ok).length
 
     return NextResponse.json({
       channelId,
-      pushed: results.filter((r) => r.ok).length,
-      failed: results.filter((r) => !r.ok).length,
+      pushed,
+      failed: results.length - pushed,
       results,
     })
   } catch (error) {

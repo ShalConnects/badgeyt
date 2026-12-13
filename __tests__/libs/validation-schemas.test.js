@@ -2,6 +2,7 @@ import {
   createLeadSchema,
   createCheckoutSessionSchema,
   registerSchema,
+  composeSchema,
   magicLinkSchema,
   validateSchema,
 } from '@/libs/validation-schemas'
@@ -104,5 +105,20 @@ describe('Validation Schemas', () => {
       expect(result.success).toBe(true)
       expect(result.data.email).toBe('user@example.com')
     })
+  })
+
+  describe('videoId safety', () => {
+    const base = { topText: 'X', thumbnailUrl: 'https://i.ytimg.com/vi/abcdef12345/hq.jpg', number: '1', unit: 'M' }
+    it('accepts real video ids', () => {
+      expect(validateSchema(composeSchema, { ...base, videoId: 'abcdef12345' }).success).toBe(true)
+    })
+    it('rejects path-traversal ids', () => {
+      expect(validateSchema(composeSchema, { ...base, videoId: '../../etc/x' }).success).toBe(false)
+    })
+  })
+
+  it('caps password length at 72 (bcrypt)', () => {
+    const r = validateSchema(registerSchema, { name: 'A', email: 'a@b.co', password: 'x'.repeat(73) })
+    expect(r.success).toBe(false)
   })
 })

@@ -8,7 +8,6 @@ export async function GET() {
   const checks = {
     supabase: false,
     redis: isRedisReady(),
-    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
   }
   try {
     await pingDb()

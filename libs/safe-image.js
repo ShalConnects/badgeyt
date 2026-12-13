@@ -16,8 +16,11 @@ function validationError(message) {
   return err
 }
 
-/** @returns {URL} */
-export function assertThumbnailUrl(raw) {
+/**
+ * @param {string} [videoId] when given, the URL must be that video's own thumbnail
+ * @returns {URL}
+ */
+export function assertThumbnailUrl(raw, videoId) {
   let url
   try {
     url = new URL(String(raw || ''))
@@ -28,12 +31,15 @@ export function assertThumbnailUrl(raw) {
   if (!ALLOWED_HOSTS.has(url.hostname)) {
     throw validationError('Thumbnail host not allowed')
   }
+  if (videoId && !url.pathname.startsWith(`/vi/${videoId}/`)) {
+    throw validationError('Thumbnail does not belong to this video')
+  }
   return url
 }
 
 /** Fetch an allowlisted thumbnail into a Buffer (hard size limit). */
-export async function fetchThumbnailBuffer(raw, { cache = 'no-store' } = {}) {
-  const url = assertThumbnailUrl(raw)
+export async function fetchThumbnailBuffer(raw, { cache = 'no-store', videoId } = {}) {
+  const url = assertThumbnailUrl(raw, videoId)
   const res = await fetch(url, { cache, redirect: 'manual' })
   if (res.status >= 300 && res.status < 400) {
     throw validationError('Thumbnail redirects are not allowed')

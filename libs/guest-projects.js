@@ -15,7 +15,11 @@ function readAll() {
 }
 
 function writeAll(data) {
-  localStorage.setItem(KEY, JSON.stringify(data))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data))
+  } catch {
+    /* storage full / blocked — history just isn't saved */
+  }
 }
 
 export function getGuestProject(channelId) {

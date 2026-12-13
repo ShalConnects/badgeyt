@@ -33,7 +33,7 @@ async function handlePost(request) {
 
     const { remaining } = await consumeFreePngs(userId, 1)
     reserved = remaining != null
-    const png = await composeThumbnail(validation.data)
+    const png = await composeThumbnail({ ...validation.data, userId })
     const name = (validation.data.fileName || 'thumbnail').replace(/[^\w.-]+/g, '_')
     const headers = {
       'Content-Type': 'image/png',

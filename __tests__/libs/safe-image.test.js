@@ -12,3 +12,10 @@ describe('assertThumbnailUrl', () => {
     expect(() => assertThumbnailUrl('https://169.254.169.254/latest')).toThrow(/not allowed/)
   })
 })
+
+describe('assertThumbnailUrl with videoId', () => {
+  it('requires the URL to belong to that video', () => {
+    expect(() => assertThumbnailUrl('https://i.ytimg.com/vi/abcdef12345/maxresdefault.jpg', 'abcdef12345')).not.toThrow()
+    expect(() => assertThumbnailUrl('https://i.ytimg.com/vi/otherVideo99/maxresdefault.jpg', 'abcdef12345')).toThrow(/does not belong/)
+  })
+})

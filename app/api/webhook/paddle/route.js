@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { verifyPaddleWebhook, paddleSubscriptionActive } from '@/libs/paddle'
 import { setUserAccess } from '@/libs/user-helpers'
 import { hardDeleteIfPending } from '@/libs/account-delete'
-import { logInfo } from '@/libs/logger'
+import { logError, logInfo } from '@/libs/logger'
 
 function userFilter(data) {
   const userId = data?.custom_data?.userId
@@ -80,6 +80,7 @@ export async function POST(request) {
 
     return NextResponse.json({ received: true })
   } catch (error) {
+    logError('Paddle webhook failed', error, { eventType: type })
     return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 })
   }
 }

@@ -6,15 +6,22 @@ function db() {
   return getSupabase().from('users')
 }
 
+const FILTER_COLUMNS = {
+  id: 'id',
+  _id: 'id',
+  email: 'email',
+  stripeCustomerId: 'stripe_customer_id',
+  paddleCustomerId: 'paddle_customer_id',
+  lsCustomerId: 'ls_customer_id',
+  magicTokenHash: 'magic_token_hash',
+}
+
+/** Never run an unfiltered query: an empty/unknown filter must fail, not hit every row. */
 function applyFilter(query, filter) {
-  if (!filter || typeof filter !== 'object') return query
-  if (filter._id || filter.id) return query.eq('id', filter._id || filter.id)
-  if (filter.email) return query.eq('email', String(filter.email).toLowerCase())
-  if (filter.stripeCustomerId) return query.eq('stripe_customer_id', filter.stripeCustomerId)
-  if (filter.paddleCustomerId) return query.eq('paddle_customer_id', filter.paddleCustomerId)
-  if (filter.lsCustomerId) return query.eq('ls_customer_id', filter.lsCustomerId)
-  if (filter.magicTokenHash) return query.eq('magic_token_hash', filter.magicTokenHash)
-  return query
+  const key = Object.keys(FILTER_COLUMNS).find((k) => filter?.[k])
+  if (!key) throw new Error('Refusing user query without a filter')
+  const value = key === 'email' ? String(filter[key]).toLowerCase() : filter[key]
+  return query.eq(FILTER_COLUMNS[key], value)
 }
 
 export async function findUserById(id, { withSecrets = false } = {}) {

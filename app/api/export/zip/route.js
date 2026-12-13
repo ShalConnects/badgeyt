@@ -4,10 +4,12 @@ import { handleApiError } from '@/libs/api'
 import { rateLimit, rateLimitPresets } from '@/libs/rate-limit'
 import { exportZipSchema, validateSchema } from '@/libs/validation-schemas'
 import { withApiLogging } from '@/libs/api-middleware'
-import { composeThumbnail } from '@/libs/compose-thumbnail'
+import { composeBatchItem, mapPool } from '@/libs/compose-batch'
 import { requireAuth } from '@/libs/auth-helpers'
 import { assertPro } from '@/libs/entitlements'
 import { appConfig } from '@/config/app'
+
+export const maxDuration = 60
 
 async function handlePost(request) {
   try {
@@ -31,50 +33,15 @@ async function handlePost(request) {
       )
     }
 
-    const {
-      badgeId,
-      bottomText,
-      position,
-      offset,
-      scale,
-      rotate,
-      matchColors,
-      theme,
-      locale,
-      fontId,
-      fonts,
-      accentId,
-      smartPlace,
-      smartCorners,
-      items,
-    } = validation.data
+    const { items, ...opts } = validation.data
+    const userId = auth.session.user.id
     const zip = new JSZip()
 
-    for (const item of items) {
-      const png = await composeThumbnail({
-        videoId: item.videoId,
-        thumbnailUrl: item.thumbnailUrl,
-        badgeId,
-        topText: item.topText,
-        bottomText,
-        number: item.number,
-        unit: item.unit,
-        position,
-        offset: item.offset ?? offset,
-        scale,
-        rotate,
-        matchColors,
-        theme,
-        locale,
-        fontId,
-        fonts,
-        accentId,
-        smartPlace: item.offset ? false : smartPlace,
-        smartCorners,
-      })
+    const pngs = await mapPool(items, 3, (item) => composeBatchItem(userId, item, opts))
+    items.forEach((item, i) => {
       const safe = (item.title || item.videoId).slice(0, 60).replace(/[^\w.-]+/g, '_')
-      zip.file(`${safe}-${item.videoId}.png`, png)
-    }
+      zip.file(`${safe}-${item.videoId}.png`, pngs[i])
+    })
 
     const buf = await zip.generateAsync({ type: 'nodebuffer' })
     return new NextResponse(new Uint8Array(buf), {

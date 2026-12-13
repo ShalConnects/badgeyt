@@ -41,33 +41,3 @@ export const handleApiError = (error) => {
     500
   )
 }
-
-export const validateEmail = (email) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
-
-export const validateRequired = (data, requiredFields) => {
-  const missing = requiredFields.filter(field => !data[field])
-  return {
-    isValid: missing.length === 0,
-    missing
-  }
-}
-
-export const sanitizeInput = (input) => {
-  if (typeof input !== 'string') return input
-  return input.trim().replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-}
-
-/**
- * Validate request body against required fields
- * Returns validation result with isValid flag and missing fields
- */
-export const validateRequestBody = (body, requiredFields) => {
-  const missing = requiredFields.filter(field => !body || body[field] === undefined || body[field] === null || body[field] === '')
-  return {
-    isValid: missing.length === 0,
-    missing
-  }
-}

@@ -27,13 +27,8 @@ async function stripePeriodEnd(user) {
   return new Date(sub.current_period_end * 1000)
 }
 
-function isRecurringPaid(user) {
-  return (
-    user.subscriptionStatus === 'active' ||
-    Boolean(user.subscriptionId) ||
-    Boolean(user.lsSubscriptionId)
-  )
-}
+/** Only live subscriptions need cancelling — an already-cancelled one would make the provider call fail. */
+const isRecurringPaid = (user) => ['active', 'trialing', 'past_due'].includes(user.subscriptionStatus)
 
 export async function requestAccountDeletion(userId, confirmation) {
   if (confirmation !== 'DELETE') {

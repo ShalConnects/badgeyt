@@ -11,6 +11,9 @@ import {
   normalizeBadgeId,
 } from '@/libs/badges'
 
+/** YouTube video ids — also used in storage paths, so keep them strictly URL-safe. */
+const videoIdSchema = z.string().regex(/^[\w-]{6,20}$/, 'Invalid video ID')
+
 const fontEnum = z.enum(/** @type {[string, ...string[]]} */ (BADGE_FONT_IDS))
 const fontIdSchema = z.preprocess(
   (v) => (typeof v === 'string' && BADGE_FONT_IDS.includes(v) ? v : DEFAULT_FONT_ID),
@@ -55,7 +58,7 @@ export const createCheckoutSessionSchema = z.object({
 export const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
   email: emailField,
-  password: z.string().min(8, 'Password must be 8+ characters'),
+  password: z.string().min(8, 'Password must be 8+ characters').max(72, 'Password must be 72 characters or less'),
 })
 
 export const magicLinkSchema = z.object({
@@ -103,10 +106,10 @@ const themeSchema = z
 
 export const composeSchema = z.object({
   thumbnailUrl: z.string().url(),
-  videoId: z.string().min(1).max(64).optional(),
+  videoId: videoIdSchema.optional(),
   badgeId: badgeIdSchema.default('seal'),
   topText: z.string().trim().min(1).max(40),
-  bottomText: z.string().trim().min(1).max(40).default('VIEWS'),
+  bottomText: z.string().trim().max(40).default('VIEWS'),
   number: z.string().trim().max(12).optional(),
   unit: z.string().trim().max(40).optional(),
   position: positionSchema,
@@ -123,7 +126,7 @@ export const composeSchema = z.object({
 })
 
 const exportItemSchema = z.object({
-  videoId: z.string().min(1),
+  videoId: videoIdSchema,
   title: z.string().max(200).optional(),
   thumbnailUrl: z.string().url(),
   topText: z.string().trim().min(1).max(40),
@@ -134,7 +137,7 @@ const exportItemSchema = z.object({
 
 const batchBadgeFields = {
   badgeId: badgeIdSchema.default('seal'),
-  bottomText: z.string().trim().min(1).max(40).default('VIEWS'),
+  bottomText: z.string().trim().max(40).default('VIEWS'),
   position: positionSchema,
   offset: offsetSchema.optional(),
   scale: z.coerce.number().min(0.4).max(1.6).default(1),
@@ -184,10 +187,10 @@ export const createYtProjectSchema = z.object({
   selectedVideos: z
     .array(
       z.object({
-        videoId: z.string(),
-        title: z.string().optional(),
+        videoId: videoIdSchema,
+        title: z.string().max(200).optional(),
         viewCount: z.number().optional(),
-        thumbnailUrl: z.string().optional(),
+        thumbnailUrl: z.string().url().max(500).optional(),
         badgeId: badgeIdSchema.optional(),
         locale: z.enum(['en', 'bn']).optional(),
         offset: offsetSchema.optional(),

@@ -102,7 +102,8 @@ async function rateLimitWithRedis(clientId, limit, windowMs) {
  * @returns {Promise<NextResponse|null>} - Returns NextResponse if rate limited, null if allowed
  */
 export async function rateLimit(request, limit = 100, windowMs = 15 * 60 * 1000) {
-  const clientId = getClientId(request)
+  // Scope by route so one endpoint's traffic doesn't eat another's allowance
+  const clientId = `${new URL(request.url).pathname}:${getClientId(request)}`
   const now = Date.now()
   const windowStart = now - windowMs
 

@@ -75,6 +75,7 @@ export function verifyPaddleWebhook(rawBody, signatureHeader) {
   const ts = parts.ts
   const h1 = parts.h1
   if (!ts || !h1) return false
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false // replay window
 
   const expected = crypto.createHmac('sha256', secret).update(`${ts}:${rawBody}`).digest('hex')
   try {

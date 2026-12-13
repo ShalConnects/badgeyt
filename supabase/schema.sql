@@ -120,3 +120,12 @@ begin
   where id = p_user_id and has_access = false and png_export_count >= p_n;
 end;
 $$;
+
+-- Defence in depth: the app only uses the service-role key, so deny everything else.
+alter table users enable row level security;
+alter table leads enable row level security;
+alter table yt_projects enable row level security;
+
+-- Private bucket for original thumbnails (re-push/edit never badges an already-badged frame)
+insert into storage.buckets (id, name, public) values ('thumb-sources', 'thumb-sources', false)
+on conflict (id) do nothing;

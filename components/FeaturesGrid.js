@@ -1,4 +1,6 @@
 import Section from './Section'
+import DemoVideo from './DemoVideo'
+import { appConfig } from '@/config/app'
 import { marketing } from '@/config/marketing'
 
 const { features } = marketing
@@ -13,6 +15,14 @@ export default function FeaturesGrid() {
         <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
           {features.subtitle}
         </p>
+      </div>
+
+      <div className="mt-8 max-w-4xl sm:mt-10">
+        <DemoVideo
+          src={appConfig.brand.demoVideo}
+          poster={appConfig.brand.demoPoster}
+          label="Screen recording: connect a channel, pick a milestone, preview, approve and push"
+        />
       </div>
 
       <div className="mt-8 grid gap-8 sm:mt-10 sm:gap-10 md:grid-cols-3">

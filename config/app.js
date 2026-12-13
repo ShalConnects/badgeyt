@@ -40,6 +40,8 @@ export const appConfig = {
     hero: '/brand/yt-badges-hero-thumb.png',
     heroVideo: '/brand/hero-launch.mp4',
     heroPoster: '/brand/hero-launch-poster.jpg',
+    demoVideo: '/brand/how-it-works.mp4',
+    demoPoster: '/brand/how-it-works-poster.jpg',
     heroBadge: '/brand/yt-badges-seal-1m.png',
   },
   

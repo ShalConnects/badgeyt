@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Badge exports read the bundled fonts at runtime; serverless bundles don't include /public by default.
+  experimental: { outputFileTracingIncludes: { '/api/**/*': ['./public/fonts/**/*'] } },
   images: {
     remotePatterns: [
       { protocol: 'http', hostname: 'localhost' },

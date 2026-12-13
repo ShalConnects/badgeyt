@@ -1,5 +1,9 @@
+import '@/libs/sharp-fonts'
 import sharp from 'sharp'
 import { POSITIONS, positionPreset, badgeWidthPct, badgeHeightPct } from '@/libs/badges'
+
+/** Penalty added to a corner's busy score (YouTube's duration stamp sits bottom-right). */
+export const CORNER_BIAS = { br: 6, tr: 2, bl: 0, tl: 0 }
 
 /** Edge/detail energy in a % rect on a greyscale buffer (lower = emptier = better for badge). */
 function regionBusy(gray, w, h, xPct, yPct, wPct, hPct) {
@@ -42,7 +46,7 @@ export async function pickSmartOffset(imageBuffer, badgeId, scale = 1, corners =
 
   for (const key of keys) {
     const preset = positionPreset(key, badgeId, scale)
-    const score = regionBusy(data, info.width, info.height, preset.x, preset.y, bw, bh)
+    const score = regionBusy(data, info.width, info.height, preset.x, preset.y, bw, bh) + (CORNER_BIAS[key] || 0)
     if (score < bestScore) {
       bestScore = score
       bestKey = key

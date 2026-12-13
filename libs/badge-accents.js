@@ -1,4 +1,4 @@
-/** Curated achievement accents — SVG marks (preview = Sharp export). No "100" (conflicts with views). */
+/** Curated achievement accents — SVG marks (preview = Sharp export); placed by each badge template. No "100" (conflicts with views). */
 
 export const DEFAULT_ACCENT_ID = 'none'
 
@@ -30,29 +30,13 @@ const ICONS = {
     `<path d="M7 3l1.2 3.2L11.5 7.5 8.2 8.8 7 12 5.8 8.8 2.5 7.5l3.3-1.3L7 3z" fill="${f}" stroke="${s}" stroke-width="0.8"/><path d="M17 9l1 2.5L20.5 12.5 18 13.5 17 16l-1-2.5L13.5 12.5 16 11.5 17 9z" fill="${f}" stroke="${s}" stroke-width="0.8"/><path d="M14 2l.7 1.6L16.5 4.5 14.7 5.2 14 7l-.7-1.8L11.5 4.5l1.8-.9L14 2z" fill="${f}"/>`,
 }
 
-function placement(badgeId) {
-  switch (badgeId) {
-    case 'tag':
-      // Match corner-tag text skew (45°)
-      return { x: 198, y: 68, s: 34, rot: 45 }
-    case 'big':
-      return { x: 190, y: 28, s: 36 }
-    case 'bar':
-      return { x: 402, y: 48, s: 32 }
-    case 'seal':
-    default:
-      return { x: 150, y: 40, s: 36 }
-  }
-}
-
-/** SVG fragment to composite onto a badge canvas. */
-export function accentMark(accentId, badgeId, theme = {}) {
+/**
+ * Draw an accent icon at (x, y), `s` px wide, optionally rotated.
+ * Gold fill + dark keyline so it reads on any badge colour.
+ */
+export function accentAt(accentId, x, y, s, rot = 0, fill = '#FFD23F', stroke = '#0b0b0f') {
   if (!accentId || accentId === 'none') return ''
   const draw = ICONS[accentId]
   if (!draw) return ''
-  const { x, y, s, rot = 0 } = placement(badgeId)
-  const fill = theme.ribbon || '#E8B923'
-  const stroke = theme.ring || '#8A6914'
-  const turn = rot ? ` rotate(${rot})` : ''
-  return `<g transform="translate(${x},${y})${turn} scale(${(s / 24).toFixed(3)}) translate(-12,-12)">${draw(fill, stroke)}</g>`
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${(s / 24).toFixed(3)}) translate(-12 -12)">${draw(fill, stroke)}</g>`
 }

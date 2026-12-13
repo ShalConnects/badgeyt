@@ -1,3 +1,4 @@
+import '@/libs/sharp-fonts'
 import sharp from 'sharp'
 import { themeFromPixels, DEFAULT_THEME } from '@/libs/badge-theme'
 

@@ -12,6 +12,7 @@ export default function BadgeStage({
   scale,
   rotate,
   onOffset,
+  zones = null,
   className = '',
 }) {
   const frameRef = useRef(null)
@@ -42,6 +43,16 @@ export default function BadgeStage({
     )
   }
 
+  const NUDGE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+  function onKey(e) {
+    const d = NUDGE[e.key]
+    if (!d) return
+    e.preventDefault()
+    const step = e.shiftKey ? 5 : 1
+    onOffset(clampOffset({ x: offset.x + d[0] * step, y: offset.y + d[1] * step }, badgeId, scale))
+  }
+
   function onUp() {
     grab.current = null
   }
@@ -53,15 +64,25 @@ export default function BadgeStage({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      {zones?.map((z) => (
+        <div
+          key={z.id}
+          aria-hidden
+          className="pointer-events-none absolute rounded-sm border border-dashed border-white/70 bg-black/30"
+          style={{ left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%` }}
+        />
+      ))}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={badgeSrc}
-        alt=""
+        alt="Badge — drag, or use arrow keys to move"
         draggable={false}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onKeyDown={onKey}
+        tabIndex={0}
         className="absolute cursor-grab active:cursor-grabbing select-none"
         style={{
           left: `${offset.x}%`,

@@ -10,10 +10,52 @@ export const DEFAULT_THEME = {
   stroke: '#F8FAFC',
 }
 
-/** Fixed palettes + Match (derived) + Custom (user swatches). */
+/** One theme per milestone level (colour mode "Tier"). */
+export const TIER_THEMES = {
+  10: { ring: '#E8A06A', ribbon: '#7C3F1D', fill: '#3A2012' },
+  '100K': { ring: '#38BDF8', ribbon: '#0B4F8F', fill: '#082F49' },
+  '500K': { ring: '#34D399', ribbon: '#065F46', fill: '#052E22' },
+  '1M': { ring: '#FFC21A', ribbon: '#E11D2E', fill: '#3B1F00' },
+  '10M': { ring: '#E879F9', ribbon: '#9D174D', fill: '#2E0A3F' },
+}
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
+
+function plainNumber(s) {
+  return Number(String(s || '').replace(/[০-৯]/g, (d) => BN_DIGITS.indexOf(d)).replace(/[^0-9.]/g, '')) || 0
+}
+
+/** Tier key from view count. */
+export function tierKey(views) {
+  const v = Number(views) || 0
+  if (v >= 10_000_000) return '10M'
+  if (v >= 1_000_000) return '1M'
+  if (v >= 500_000) return '500K'
+  if (v >= 100_000) return '100K'
+  return 10
+}
+
+/** Tier key from badge copy ({ number, unit }) so it works with edited text and Bangla. */
+export function tierKeyFromParts(parts) {
+  const { number, unit: rawUnit } = parts || {}
+  const n = plainNumber(number)
+  const unit = String(rawUnit || '')
+  if (/MILLION|মিলিয়ন/i.test(unit)) return n >= 10 ? '10M' : '1M'
+  if (/K$/i.test(String(number || '')) || /হাজার|THOUSAND/i.test(unit)) {
+    return n >= 500 ? '500K' : '100K'
+  }
+  if (/M$/i.test(String(number || ''))) return n >= 10 ? '10M' : '1M'
+  return n >= 100 ? '100K' : 10
+}
+
+export function tierTheme(parts) {
+  return { ...DEFAULT_THEME, ...TIER_THEMES[tierKeyFromParts(parts)] }
+}
+
+/** Match (from thumbnail) · Tier (by milestone) · Signal · Custom. Old saved "classic" maps to Tier. */
 export const COLOR_MODES = [
   { id: 'match', label: 'Match' },
-  { id: 'classic', label: 'Classic', theme: DEFAULT_THEME },
+  { id: 'tier', label: 'Tier' },
   {
     id: 'signal',
     label: 'Signal',
@@ -30,17 +72,29 @@ export const COLOR_MODES = [
   { id: 'custom', label: 'Custom' },
 ]
 
+export function normalizeColorMode(mode) {
+  return mode === 'classic' ? 'tier' : mode
+}
+
 export const SWATCH_KEYS = ['fill', 'ring', 'ribbon']
 
-export function themeForColorMode(mode, matched, custom) {
+export function themeForColorMode(modeIn, matched, custom, parts) {
+  const mode = normalizeColorMode(modeIn)
   if (mode === 'match') return matched || DEFAULT_THEME
+  if (mode === 'tier') return tierTheme(parts)
   if (mode === 'custom') return { ...DEFAULT_THEME, ...(custom || {}) }
   return COLOR_MODES.find((m) => m.id === mode)?.theme || DEFAULT_THEME
 }
 
-/** API fields for compose / batch — Match samples per thumb; presets/custom send theme. */
-export function colorPayload(mode, matched, custom) {
+/**
+ * API fields for compose / batch.
+ * Match samples each thumb; Tier sends neither flag nor theme data (server picks by milestone copy);
+ * Signal/Custom send an explicit theme.
+ */
+export function colorPayload(modeIn, matched, custom) {
+  const mode = normalizeColorMode(modeIn)
   if (mode === 'match') return { matchColors: true }
+  if (mode === 'tier') return { matchColors: false }
   return { matchColors: false, theme: themeForColorMode(mode, matched, custom) }
 }
 

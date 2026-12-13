@@ -9,7 +9,7 @@ export const BADGE_FONTS = [
   { id: 'impact', label: 'Impact', family: 'Impact', file: null, fallback: 'Arial Black,sans-serif' },
   { id: 'archivo', label: 'Archivo', family: 'Archivo Black', file: 'ArchivoBlack-Regular.ttf' },
   { id: 'oswald', label: 'Oswald', family: 'Oswald', file: 'Oswald-Bold.ttf' },
-  { id: 'montserrat', label: 'Montserrat', family: 'Montserrat', file: 'Montserrat-Black.ttf' },
+  { id: 'montserrat', label: 'Montserrat', family: 'Montserrat', alt: 'Montserrat Thin', file: 'Montserrat-Black.ttf' },
   { id: 'poppins', label: 'Poppins', family: 'Poppins', file: 'Poppins-ExtraBold.ttf' },
   { id: 'bangers', label: 'Bangers', family: 'Bangers', file: 'Bangers-Regular.ttf' },
   { id: 'luckiest', label: 'Luckiest', family: 'Luckiest Guy', file: 'LuckiestGuy-Regular.ttf' },
@@ -30,7 +30,7 @@ function fontMeta(fontId, locale = 'en') {
 export function fontStack(fontId, locale = 'en') {
   const hit = fontMeta(fontId, locale)
   const fb = hit.fallback || 'Arial Black,sans-serif'
-  return `'${hit.family}',${fb}`
+  return `'${hit.family}',${hit.alt ? `'${hit.alt}',` : ''}${fb}`
 }
 
 export function resolveBadgeFontIds(fontId = DEFAULT_FONT_ID, fonts) {

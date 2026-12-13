@@ -14,6 +14,9 @@ import {
   formatViews,
   badgeDataUrl,
   positionPreset,
+  cornerForOffset,
+  DEFAULT_CORNER,
+  YT_UI_ZONES,
   clampOffset,
   resolveOffset,
   isOffsetPreset,
@@ -59,7 +62,7 @@ const BADGE_DEFAULTS = {
   scale: 1,
   rotate: 0,
   placeMode: 'fixed',
-  corner: 'br',
+  corner: DEFAULT_CORNER,
 }
 
 async function api(url, body) {
@@ -120,13 +123,12 @@ export default function ThumbnailWizard() {
   )
   const [scale, setScale] = useState(BADGE_DEFAULTS.scale)
   const [rotate, setRotate] = useState(BADGE_DEFAULTS.rotate)
-  const [colorMode, setColorMode] = useState('match')
+  const [colorMode, setColorMode] = useState('tier')
   const [customTheme, setCustomTheme] = useState(null)
   const [placeMode, setPlaceMode] = useState(BADGE_DEFAULTS.placeMode)
   const [textOverride, setTextOverride] = useState(null)
   const [matchedTheme, setMatchedTheme] = useState(null)
   const themeCache = useRef(new Map())
-  const activeTheme = themeForColorMode(colorMode, matchedTheme, customTheme)
   const [previewId, setPreviewId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -161,12 +163,15 @@ export default function ThumbnailWizard() {
     const out = { ...base }
     for (const key of ['topText', 'number', 'unit', 'bottomText']) {
       const v = textOverride[key]
-      if (v != null && String(v).trim() !== '') out[key] = v
+      // an empty label pill is allowed (number-only badge); other fields keep the default
+      if (v != null && (key === 'bottomText' || String(v).trim() !== '')) out[key] = v
     }
     return out
   }
 
   const previewParts = previewVideo ? partsFor(previewVideo) : null
+  const activeTheme = themeForColorMode(colorMode, matchedTheme, customTheme, previewParts)
+  const [showSafe, setShowSafe] = useState(true)
 
   useEffect(() => {
     if (colorMode !== 'match') return
@@ -269,13 +274,10 @@ export default function ThumbnailWizard() {
   function patchText(key, value) {
     setTextOverride((prev) => {
       const next = { ...(prev || {}) }
-      if (String(value).trim()) next[key] = value
+      // an empty label pill is a valid choice (number-only badge); other fields fall back to default
+      if (key === 'bottomText' || String(value).trim()) next[key] = value
       else delete next[key]
-      return ['topText', 'number', 'unit', 'bottomText'].some((k) =>
-        String(next[k] ?? '').trim()
-      )
-        ? next
-        : null
+      return Object.keys(next).length ? next : null
     })
   }
 
@@ -296,15 +298,16 @@ export default function ThumbnailWizard() {
     }
   }
 
-  function badgeSrcFor(parts) {
+  function badgeSrcFor(parts, at = offset) {
     void fontsReady
     return badgeDataUrl({
       badgeId,
+      corner: cornerForOffset(at, badgeId, scale),
       topText: parts.topText,
       bottomText: parts.bottomText,
       number: parts.number,
       unit: parts.unit,
-      theme: activeTheme,
+      theme: themeForColorMode(colorMode, matchedTheme, customTheme, parts),
       locale,
       accentId,
       ...fontsPayload(),
@@ -564,11 +567,6 @@ export default function ThumbnailWizard() {
   }
 
   function connectYouTube() {
-    console.log('[wizard]', 'connectYouTube', {
-      authStatus,
-      ytConnected,
-      sessionUser: session?.user?.email || session?.user?.id || null,
-    })
     signIn('google', { callbackUrl: typeof window !== 'undefined' ? window.location.href : '/tool' })
   }
 
@@ -1042,7 +1040,9 @@ export default function ThumbnailWizard() {
                   <span className="text-xs text-muted-foreground">
                     {colorMode === 'match'
                       ? 'From thumbnail — click to customize'
-                      : COLOR_MODES.find((m) => m.id === colorMode)?.label}
+                      : colorMode === 'tier'
+                        ? 'Colour follows the milestone (100K blue, 1M gold…)'
+                        : COLOR_MODES.find((m) => m.id === colorMode)?.label}
                   </span>
                 </div>
               </div>
@@ -1097,6 +1097,7 @@ export default function ThumbnailWizard() {
                   scale={scale}
                   rotate={rotate}
                   onOffset={applyOffset}
+                  zones={showSafe ? YT_UI_ZONES : null}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">Select a video to preview.</p>
@@ -1126,6 +1127,17 @@ export default function ThumbnailWizard() {
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="sm:col-span-3 -mt-1">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    className="accent-primary h-3.5 w-3.5"
+                    checked={showSafe}
+                    onChange={(e) => setShowSafe(e.target.checked)}
+                  />
+                  Show YouTube duration-stamp zone in preview
+                </label>
               </div>
               <div>
                 <label className="text-sm">Scale ({scale.toFixed(1)})</label>
@@ -1328,7 +1340,7 @@ export default function ThumbnailWizard() {
                         <BadgeStage
                           className="rounded-md"
                           thumbnail={p.thumbnailUrl}
-                          badgeSrc={badgeSrcFor(parts)}
+                          badgeSrc={badgeSrcFor(parts, p.offset)}
                           offset={p.offset}
                           badgeId={badgeId}
                           scale={scale}

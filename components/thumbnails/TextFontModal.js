@@ -16,10 +16,9 @@ const outlineClass =
   'inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50'
 
 const TEXT_FIELDS = [
-  { key: 'topText', label: 'Top / title', font: 'top' },
   { key: 'number', label: 'Number', font: 'number' },
-  { key: 'unit', label: 'Unit / ribbon', font: 'unit' },
-  { key: 'bottomText', label: 'Bottom', font: 'bottom' },
+  { key: 'unit', label: 'Unit (MILLION → M)', font: null },
+  { key: 'bottomText', label: 'Label pill (empty = number only)', font: 'bottom' },
 ]
 
 const MENU_MAX_H = 240
@@ -147,7 +146,7 @@ export default function TextFontModal({
   onResetText,
 }) {
   const summary = parts
-    ? [parts.topText, parts.unit, parts.bottomText].filter(Boolean).join(' · ')
+    ? [parts.number, parts.unit, parts.bottomText].filter(Boolean).join(' · ')
     : ''
 
   return (
@@ -217,13 +216,15 @@ export default function TextFontModal({
                       disabled={!parts}
                       onChange={(e) => onPatchText(f.key, e.target.value)}
                     />
-                    <div className="sm:w-36 shrink-0">
-                      <FontSelect
-                        label={`${f.label} font`}
-                        value={fieldFonts?.[f.font] || fontId}
-                        onChange={(id) => onFieldFont(f.font, id)}
-                      />
-                    </div>
+                    {f.font && (
+                      <div className="sm:w-36 shrink-0">
+                        <FontSelect
+                          label={`${f.label} font`}
+                          value={fieldFonts?.[f.font] || fontId}
+                          onChange={(id) => onFieldFont(f.font, id)}
+                        />
+                      </div>
+                    )}
                   </div>
                 </label>
               ))}

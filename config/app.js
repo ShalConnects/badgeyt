@@ -38,8 +38,8 @@ export const appConfig = {
     icon: '/brand/badgeyt-icon-32.png',
     googleLogo: '/brand/badgeyt-mark-120.png',
     hero: '/brand/yt-badges-hero-thumb.png',
-    heroVideo: '/brand/hero-demo.mp4',
-    heroPoster: '/brand/yt-badges-hero-thumb.png',
+    heroVideo: '/brand/hero-launch.mp4',
+    heroPoster: '/brand/hero-launch-poster.jpg',
     heroBadge: '/brand/yt-badges-seal-1m.png',
   },
   
@@ -84,7 +84,7 @@ export const appConfig = {
   ],
 
   // Payments (NEXT_PUBLIC_* so client checkout can read defaults)
-  paymentProvider: process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'stripe',
+  paymentProvider: process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'paddle',
   paddleEnv: process.env.NEXT_PUBLIC_PADDLE_ENV === 'live' ? 'live' : 'sandbox',
   paddleClientToken: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '',
   paddlePrices: {
